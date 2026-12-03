@@ -253,9 +253,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
   footer a { color: inherit; }
   .err { color: var(--bad); }
-  .alert-cta { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px;
-               padding: 12px 16px; margin: 4px 0 8px; font-size: 15px; }
-  .alert-cta a { color: var(--accent); font-weight: 600; }
+  .alerts { --ig: linear-gradient(120deg, #f58529, #dd2a7b 45%, #8134af 75%, #515bd4);
+            margin: 22px 0 8px; padding: 3px; border-radius: 18px; background: var(--ig); box-shadow: 0 10px 30px rgba(221, 42, 123, .14); }
+  .alerts-in { background: var(--panel); border-radius: 15px; padding: 28px 32px; display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; }
+  .alerts-kicker { margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #dd2a7b; }
+  .bell { display: inline-block; transform-origin: 50% 0; animation: ring 3.5s ease-in-out 1s infinite; }
+  @keyframes ring { 0%, 12%, 100% { transform: rotate(0); } 2% { transform: rotate(16deg); } 5% { transform: rotate(-14deg); } 8% { transform: rotate(9deg); } 10% { transform: rotate(-5deg); } }
+  @media (prefers-reduced-motion: reduce) { .bell { animation: none; } }
+  .alerts h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 3.2vw, 30px); line-height: 1.2; margin: 0 0 10px; }
+  .alerts-live { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+  .alerts-live .lv { padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 13px; }
+  .alerts-live .lv.calm { color: var(--ok); } .alerts-live .lv.watch { color: var(--warn); } .alerts-live .lv.stress { color: var(--bad); }
+  .alerts ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  .alerts li { margin-bottom: 4px; } .alerts li b { color: var(--fg); }
+  .alerts-act { text-align: center; }
+  .ig-btn { display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 999px; background: linear-gradient(120deg, #c13584, #8134af);
+            color: #fff; font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 6px 18px rgba(129, 52, 175, .35);
+            transition: transform .15s ease, box-shadow .15s ease; }
+  .ig-btn:hover, .ig-btn:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(129, 52, 175, .45); }
+  .ig-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .alerts-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+  @media (max-width: 720px) { .alerts-in { grid-template-columns: 1fr; padding: 22px 20px; gap: 18px; } .ig-btn { width: 100%; justify-content: center; } }
   .byline { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
   .byline a, .faq a { color: var(--accent); }
   .faq { margin-top: 40px; max-width: 760px; font-size: 15px; }
@@ -290,7 +308,24 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <p class="note">Six public gauges of strain in the US financial system, updated each weekday from FRED (Federal Reserve Bank of St. Louis). One gauge alone is noise; watch for several moving together. <span id="updated"></span></p>
 
   <div class="dials" id="dials" aria-label="Current reading of each gauge"></div>
-  <p class="alert-cta"><span aria-hidden="true">🔔</span> <b>Get alerted when stress rises.</b> Follow <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="alert_cta">@theta_vega_works on Instagram</a> for alerts when these gauges turn red.</p>
+  <section class="alerts" id="alerts" aria-labelledby="alerts-title">
+    <div class="alerts-in">
+      <div class="alerts-copy">
+        <p class="alerts-kicker"><span class="bell" aria-hidden="true">🔔</span> Free stress alerts</p>
+        <h2 id="alerts-title">Don't find out after the headlines. Get alerted when these gauges turn red.</h2>
+        <p class="alerts-live" id="alerts-live">Follow on Instagram and be the first to know when stress starts building.</p>
+        <ul>
+          <li><b>Early warning:</b> a post as soon as a gauge moves into Watch or Stress</li>
+          <li><b>Plain English:</b> what moved, why it matters, and what to keep an eye on</li>
+          <li><b>No noise:</b> only when the gauges actually move</li>
+        </ul>
+      </div>
+      <div class="alerts-act">
+        <a class="ig-btn" href="https://www.instagram.com/theta_vega_works/" target="_blank" rel="author me noopener" data-loc="alert_block"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg><span>Follow @theta_vega_works</span></a>
+        <p class="alerts-note">on Instagram · free</p>
+      </div>
+    </div>
+  </section>
 
   <h2 class="group">Funding plumbing</h2>
   <div class="grid">
@@ -532,6 +567,16 @@ function render(data) {
     const b = document.createElement('b'); b.textContent = counts[k]; t.append(b, s);
   });
   t.append(verdict);
+  const live = document.getElementById('alerts-live');
+  const hot = counts.stress ? ['stress', counts.stress, 'Stress'] : counts.watch ? ['watch', counts.watch, 'Watch'] : null;
+  live.replaceChildren();
+  if (hot) {
+    const pill = document.createElement('span'); pill.className = 'lv ' + hot[0]; pill.textContent = hot[2];
+    live.append(`${hot[1]} gauge${hot[1] > 1 ? 's are' : ' is'} on `, pill,
+      ` right now. Follow so you're the first to know ${hot[0] === 'stress' ? 'how this develops' : 'if it turns red'}.`);
+  } else {
+    live.append('All six gauges are calm right now. Follow so you hear the moment that changes.');
+  }
   document.getElementById('updated').textContent = 'Last updated ' + d3.utcFormat('%b %-d, %Y %H:%M UTC')(new Date(data.updated)) + '.';
 }
 
