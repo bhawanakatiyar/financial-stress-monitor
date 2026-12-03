@@ -374,6 +374,31 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .chart .endlabel { font-weight: 600; }
   .dir { font-size: 12px; color: var(--muted); margin: 0 0 6px; padding: 5px 9px; background: var(--bg); border-radius: 6px; }
   .dir b { color: var(--fg); font-weight: 600; }
+  .feedback { margin-top: 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 26px 28px;
+              display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 28px; }
+  .feedback h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 0 0 8px; }
+  .fb-copy p { color: var(--muted); margin: 0; font-size: 15px; }
+  .fb-form { display: grid; gap: 14px; }
+  .fb-types { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .fb-types legend { font-size: 13px; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  .fb-types label { font-size: 13px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .fb-types input { position: absolute; opacity: 0; pointer-events: none; }
+  .fb-types label:has(input:checked) { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .fb-types label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fb-field { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+  .fb-field .fb-lab { color: var(--fg); font-weight: 600; } .fb-field .fb-lab span { font-weight: 400; color: var(--muted); }
+  .fb-field input, .fb-field textarea { font: inherit; font-size: 15px; font-weight: 400; color: var(--fg); background: var(--bg);
+              border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; }
+  .fb-field textarea { resize: vertical; min-height: 96px; }
+  .fb-field input:focus, .fb-field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  .fb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .fb-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .fb-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .fb-btn { font: inherit; font-size: 15px; font-weight: 700; color: #fff; background: var(--accent); border: 0; border-radius: 999px; padding: 11px 22px; cursor: pointer; }
+  .fb-btn:hover { filter: brightness(1.08); } .fb-btn:disabled { opacity: .6; cursor: default; }
+  .fb-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .fb-status { margin: 0; font-size: 14px; } .fb-status.ok { color: var(--ok); font-weight: 600; } .fb-status.err { color: var(--bad); }
+  @media (max-width: 760px) { .feedback { grid-template-columns: 1fr; padding: 22px 20px; gap: 16px; } .fb-row { grid-template-columns: 1fr; } }
   .chart .reflabel { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
   .chart.empty { min-height: 150px; border: 1px dashed var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center;
                  color: var(--muted); font-size: 13px; text-align: center; padding: 12px; }
@@ -502,6 +527,34 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
+  <section class="feedback" id="feedback" aria-labelledby="feedback-title">
+    <div class="fb-copy">
+      <h2 id="feedback-title">Feedback and suggestions</h2>
+      <p>Spotted something wrong, want another signal tracked, or have a question? Send it here. It goes privately to Theta Vega Works and is never published.</p>
+    </div>
+    <form id="fb-form" class="fb-form" novalidate>
+      <fieldset class="fb-types">
+        <legend>What kind of feedback?</legend>
+        <label><input type="radio" name="type" value="Suggestion" checked> Suggestion</label>
+        <label><input type="radio" name="type" value="Question"> Question</label>
+        <label><input type="radio" name="type" value="Something looks wrong"> Something looks wrong</label>
+        <label><input type="radio" name="type" value="Other"> Other</label>
+      </fieldset>
+      <label class="fb-field">Message
+        <textarea name="message" rows="4" maxlength="2000" required placeholder="What would make this dashboard more useful?"></textarea>
+      </label>
+      <div class="fb-row">
+        <label class="fb-field"><span class="fb-lab">Name <span>(optional)</span></span><input type="text" name="name" maxlength="100" autocomplete="name"></label>
+        <label class="fb-field"><span class="fb-lab">Email <span>(optional, only if you'd like a reply)</span></span><input type="email" name="email" maxlength="200" autocomplete="email"></label>
+      </div>
+      <label class="fb-hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      <div class="fb-actions">
+        <button type="submit" class="fb-btn">Send feedback</button>
+        <p class="fb-status" id="fb-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
+
   <section class="faq" id="faq">
     <h2>Questions and answers</h2>
     <h3>What is the US financial stress level today?</h3>
@@ -537,7 +590,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h3>Do these signals predict a market crash?</h3>
     <p>No. The zones are rules of thumb, not official cutoffs, and these signals rarely give weeks of warning. Their value is keeping you from being overextended when several turn red at once. Repo borrowing and SOFR jump around month-end, quarter-end and year-end for calendar reasons. This site is for education only and is not investment advice.</p>
   </section>
-  <footer>Made by <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="footer">@theta_vega_works</a> on Instagram (follow for alerts) · Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a> (ICE BofA, Cboe, S&amp;P, Nasdaq and Dow Jones series via FRED). For education only; not investment advice. This site uses Google Analytics to count visits.</footer>
+  <footer>Made by <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="footer">@theta_vega_works</a> on Instagram (follow for alerts) · <a href="#feedback">Send feedback</a> · Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a> (ICE BofA, Cboe, S&amp;P, Nasdaq and Dow Jones series via FRED). For education only; not investment advice. This site uses Google Analytics to count visits.</footer>
 </main>
 
 <script>
@@ -930,6 +983,32 @@ if ('IntersectionObserver' in window) {
   });
   io.observe(document.getElementById('faq'));
 }
+
+// Feedback form: posts privately to a Google Form (responses go to the owner's Google Sheet / email).
+(() => {
+  const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdGV3qFiSt-AQUMYEF5FhgPUO8uD5acI79uhO0e5DTwiRAFsQ/formResponse';
+  const ENTRY = { type: 'entry.384383782', message: 'entry.1805439977', name: 'entry.1656051461', email: 'entry.2107291179' };
+  const form = document.getElementById('fb-form'), status = document.getElementById('fb-status'), btn = form.querySelector('button');
+  const say = (msg, cls) => { status.textContent = msg; status.className = 'fb-status ' + (cls || ''); };
+  form.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const f = new FormData(form);
+    const message = (f.get('message') || '').trim(), email = (f.get('email') || '').trim();
+    if (f.get('website')) return say('Thanks!', 'ok');  // honeypot: bots fill the hidden field
+    if (message.length < 3) { form.message.focus(); return say('Please write a message first.', 'err'); }
+    if (email && !form.email.checkValidity()) { form.email.focus(); return say('That email address looks incomplete.', 'err'); }
+    const body = new URLSearchParams({ [ENTRY.type]: f.get('type'), [ENTRY.message]: message,
+      [ENTRY.name]: (f.get('name') || '').trim(), [ENTRY.email]: email });
+    btn.disabled = true; say('Sending…');
+    try {
+      await fetch(FORM, { method: 'POST', mode: 'no-cors', body });  // Google doesn't allow reading the reply; a network error still throws
+      form.reset(); say('Thank you! Your feedback was sent.', 'ok');
+      track('feedback_submit', { feedback_type: f.get('type') });
+    } catch (e) {
+      say("Couldn't send. Check your connection and try again.", 'err');
+    } finally { btn.disabled = false; }
+  });
+})();
 
 const getJSON = url => fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); });
 Promise.all([getJSON('data.json'), getJSON('levels.json')])
