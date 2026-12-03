@@ -9,6 +9,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-N5HM44KB');</script>
 <!-- End Google Tag Manager -->
+<!-- Google Analytics 4 (sent directly; don't also add a GA4 tag inside GTM, or visits count twice) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LRLVHK2M1Z"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-LRLVHK2M1Z');</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>US Financial Stress Monitor: Financial System Health and 5 Market Signals to Watch</title>
 <meta name="description" content="Is the US financial system under stress, and is the stock market rally real? Four financial system gauges (Fed repo, SOFR, discount window, St. Louis Fed stress index) and five market signals (VIX trend, breadth, S&amp;P 500 vs its 200-day average, junk bonds, floor and breakout levels), updated every weekday.">
@@ -908,17 +911,22 @@ function render(data, lv) {
   document.getElementById('updated').textContent = 'Last updated ' + d3.utcFormat('%b %-d, %Y %H:%M UTC')(new Date(data.updated)) + '.';
 }
 
-// Analytics events for Google Tag Manager (custom event triggers: dial_click, instagram_click, faq_view).
+// Analytics events: sent to GA4 (G-LRLVHK2M1Z) and pushed to the GTM dataLayer as custom events
+// (dial_click with gauge, instagram_click with link_location, faq_view).
 window.dataLayer = window.dataLayer || [];
+const track = (name, params = {}) => {
+  if (typeof gtag === 'function') gtag('event', name, params);
+  dataLayer.push({ event: name, ...params });
+};
 document.addEventListener('click', ev => {
   const a = ev.target.closest('a');
   if (!a) return;
-  if (a.classList.contains('dial') || a.classList.contains('sig')) dataLayer.push({ event: 'dial_click', gauge: a.hash.slice(1) });
-  else if (a.href.includes('instagram.com')) dataLayer.push({ event: 'instagram_click', link_location: a.dataset.loc || 'other' });
+  if (a.classList.contains('dial') || a.classList.contains('sig')) track('dial_click', { gauge: a.hash.slice(1) });
+  else if (a.href.includes('instagram.com')) track('instagram_click', { link_location: a.dataset.loc || 'other' });
 });
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => {
-    if (es.some(e => e.isIntersecting)) { dataLayer.push({ event: 'faq_view' }); io.disconnect(); }
+    if (es.some(e => e.isIntersecting)) { track('faq_view'); io.disconnect(); }
   });
   io.observe(document.getElementById('faq'));
 }
