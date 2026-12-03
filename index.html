@@ -48,6 +48,20 @@
   footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
   footer a { color: inherit; }
   .err { color: var(--bad); }
+  .dials { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 8px; }
+  .dial { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 10px 10px;
+          text-align: center; color: inherit; text-decoration: none; }
+  .dial:hover, .dial:focus-visible { border-color: var(--muted); }
+  .dial svg { display: block; width: 100%; max-width: 170px; height: auto; margin: 0 auto; overflow: visible; }
+  .dial .zone { fill-opacity: .28; }
+  .dial .zone.on { fill-opacity: 1; }
+  .dial .needle { stroke: var(--fg); stroke-width: 2; stroke-linecap: round; }
+  .dial .hub { fill: var(--fg); }
+  .dial .end { fill: var(--muted); font-size: 10px; font-family: var(--sans); }
+  .dial .dv { font-family: var(--serif); font-size: 21px; font-variant-numeric: tabular-nums; margin: 2px 0 0; }
+  .dial .dn { font-size: 12px; color: var(--muted); margin: 0; }
+  .dial .dl { font-size: 11px; font-weight: 600; margin: 3px 0 0; }
+  .dial .dl.calm { color: var(--ok); } .dial .dl.watch { color: var(--warn); } .dial .dl.stress { color: var(--bad); }
 </style>
 </head>
 <body>
@@ -55,6 +69,8 @@
   <h1>US Financial Stress Monitor</h1>
   <p class="take" id="takeaway">Loading the latest data…</p>
   <p class="note">Six public gauges of strain in the US financial system, updated each weekday from FRED (Federal Reserve Bank of St. Louis). One gauge alone is noise; watch for several moving together. <span id="updated"></span></p>
+
+  <div class="dials" id="dials" aria-label="Current reading of each gauge"></div>
 
   <h3 class="group">Funding plumbing</h3>
   <div class="grid">
@@ -132,6 +148,45 @@ const GAUGES = {
   stress: { calm: 0,   stress: 1,   kind: 'line', fmt: v => v.toFixed(2), tip: v => v.toFixed(2),
             zone: 'Calm below 0 · Watch 0 to 1 · Stress above 1' }
 };
+// Speedometer scale per gauge: [left end, calm/watch line, watch/stress line, right end].
+// Each zone gets an equal third of the dial; readings past either end pin the needle there.
+const DIALS = {
+  repo:   { name: 'Fed repo borrowing', range: [0, 5, 50, 150] },
+  sofr:   { name: 'SOFR vs Fed ceiling', range: [-30, -10, 0, 20] },
+  dw:     { name: 'Discount window',     range: [0, 10, 50, 150] },
+  hy:     { name: 'High-yield spread',   range: [2.5, 4, 5.5, 10] },
+  vix:    { name: 'VIX',                 range: [10, 20, 30, 50] },
+  stress: { name: 'St. Louis Fed index', range: [-1.5, 0, 1, 4] }
+};
+
+function drawDial(g, L) {
+  const R = 60, r = 46, cx = 70, cy = 66;
+  const ang = d3.scaleLinear().domain(DIALS[g].range).range([-Math.PI / 2, -Math.PI / 6, Math.PI / 6, Math.PI / 2]).clamp(true);
+  const a = document.createElement('a');
+  a.className = 'dial'; a.href = '#' + g;
+  a.title = DIALS[g].name + ': ' + GAUGES[g].zone;
+  const svg = d3.select(a).append('svg').attr('viewBox', '0 0 140 80').attr('aria-hidden', 'true');
+  const arc = d3.arc().innerRadius(r).outerRadius(R).cornerRadius(2).padAngle(0.03);
+  [['calm', 'var(--ok)'], ['watch', 'var(--warn)'], ['stress', 'var(--bad)']].forEach(([z, c], i) => {
+    svg.append('path').attr('class', 'zone' + (z === L.level ? ' on' : ''))
+      .attr('transform', `translate(${cx},${cy})`).style('fill', c)
+      .attr('d', arc({ startAngle: -Math.PI / 2 + i * Math.PI / 3, endAngle: -Math.PI / 2 + (i + 1) * Math.PI / 3 }));
+  });
+  const t = ang(L.value), len = r - 6;
+  svg.append('line').attr('class', 'needle').attr('x1', cx).attr('y1', cy)
+    .attr('x2', cx + len * Math.sin(t)).attr('y2', cy - len * Math.cos(t));
+  svg.append('circle').attr('class', 'hub').attr('cx', cx).attr('cy', cy).attr('r', 4);
+  const [lo, , , hi] = DIALS[g].range;
+  svg.append('text').attr('class', 'end').attr('x', cx - (R + r) / 2).attr('y', cy + 12).attr('text-anchor', 'middle').text(lo);
+  svg.append('text').attr('class', 'end').attr('x', cx + (R + r) / 2).attr('y', cy + 12).attr('text-anchor', 'middle').text(hi);
+  const p = (cls, txt) => { const el = document.createElement('p'); el.className = cls; el.textContent = txt; a.appendChild(el); };
+  p('dv', GAUGES[g].fmt(L.value));
+  p('dn', DIALS[g].name);
+  p('dl ' + L.level, L.level[0].toUpperCase() + L.level.slice(1));
+  a.setAttribute('aria-label', `${DIALS[g].name}: ${GAUGES[g].fmt(L.value)}, ${L.level}`);
+  return a;
+}
+
 const parse = d3.utcParse('%Y-%m-%d');
 const fmtDate = d3.utcFormat('%b %-d, %Y');
 const level = (g, v) => v < GAUGES[g].calm ? 'calm' : v > GAUGES[g].stress ? 'stress' : 'watch';
@@ -212,11 +267,15 @@ function drawChart(el, g, raw) {
 
 function render(data) {
   const counts = { calm: 0, watch: 0, stress: 0 };
+  const dials = document.getElementById('dials');
+  dials.replaceChildren();
   document.querySelectorAll('section[data-gauge]').forEach(sec => {
     const g = sec.dataset.gauge, rows = data.series[g];
     if (!rows || !rows.length) { sec.querySelector('.val').textContent = 'No data'; return; }
     const L = latest(g, rows);
     counts[L.level]++;
+    sec.id = g;
+    dials.appendChild(drawDial(g, L));
     sec.querySelector('.val').textContent = GAUGES[g].fmt(L.value);
     const pill = sec.querySelector('.pill');
     pill.className = 'pill ' + L.level;
