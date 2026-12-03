@@ -1,0 +1,5 @@
+{
+  "_how_to_edit": "S&P 500 levels for the 'Floor and ceiling' signal. Change the numbers (and optional notes) here. On GitHub: open this file, click the pencil, Commit changes. The live site picks them up within a minute or two.",
+  "floor": { "level": 6910, "note": "Nov 20 low" },
+  "breakout": { "level": 7380, "note": "" }
+}

@@ -18,6 +18,9 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch latest series
+        env:
+          # Optional free key from tiingo.com for the breadth (RSP, IWM, SPY) and HYG data.
+          TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
         run: python scripts/update_data.py
       - name: Commit if changed
         run: |

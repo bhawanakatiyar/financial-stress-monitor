@@ -1,17 +1,29 @@
 # US Financial Stress Monitor
 
-A one-page dashboard of six public gauges of stress in the US financial system, updated each weekday from FRED.
+A one-page dashboard of US financial stress in two parts, updated each weekday. Live at https://forge7.ai/
+
+**Financial system health** (FRED):
 
 | Gauge | FRED series | Calm | Watch | Stress |
 |---|---|---|---|---|
 | Fed repo borrowing ($B) | RPONTTLD | < 5 | 5–50 | > 50 |
 | SOFR vs Fed ceiling (bps) | SOFR, DFEDTARU | < −10 | −10 to 0 | > 0 |
 | Discount window loans ($B) | WLCFLPCL | < 10 | 10–50 | > 50 |
-| High-yield spread (%) | BAMLH0A0HYM2 | < 4 | 4–5.5 | > 5.5 |
-| VIX | VIXCLS | < 20 | 20–30 | > 30 |
 | St. Louis Fed stress index | STLFSI4 | < 0 | 0–1 | > 1 |
 
-Zones are rules of thumb, set in `GAUGES` near the top of the script in `index.html` (and the table above).
+**Five market signals to watch:**
+
+| Signal | Source | Calm | Watch | Stress |
+|---|---|---|---|---|
+| 1. Fear gauge (VIX) | FRED VIXCLS | < 20 and at/below 20-day avg | falling after a spike, or low but rising | ≥ 20 and rising, or > 30 |
+| 2. Breadth: RSP, IWM vs SPY, 1-month return | Tiingo (needs key) | both within 1 pt of SPY or better | one lags | both lag |
+| 3. S&P 500 vs 200-day average | FRED SP500 | > +1% | within ±1% ("on the edge") | < −1% |
+| 4. Junk bonds: high-yield spread (+ HYG) | FRED BAMLH0A0HYM2, Tiingo HYG | < 4% and not widening | ≥ 4% or +0.25 pts in 20 days | > 5.5% or +0.5 pts |
+| 5. Floor and ceiling | FRED SP500 + `levels.json` | above breakout | in range | below floor |
+
+Rules live in `GAUGES` and `marketSignals()` in `index.html`, mirrored in `scripts/update_data.py` (for the prerendered text). **Edit the floor and breakout levels in `levels.json`**; no code change needed.
+
+**Breadth and HYG need a free Tiingo API key**: sign up at tiingo.com, copy the token, then in GitHub go to Settings → Secrets and variables → Actions → New repository secret, name `TIINGO_API_KEY`. Without it, breadth shows "Pending" and everything else still works.
 
 ## How it works
 

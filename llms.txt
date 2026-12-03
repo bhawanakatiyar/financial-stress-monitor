@@ -1,21 +1,27 @@
 # US Financial Stress Monitor
 
-> A free one-page dashboard at https://forge7.ai/ tracking six public gauges of stress in the US financial system, each marked Calm, Watch or Stress. Updated every weekday (about 13:17 UTC) from FRED, Federal Reserve Bank of St. Louis. Made by Theta Vega Works (https://www.instagram.com/theta_vega_works/). For education only; not investment advice.
+> A free one-page dashboard at https://forge7.ai/ tracking US financial stress in two parts, four financial system gauges and five market signals to watch, each marked Calm, Watch or Stress. Updated every weekday (about 13:17 UTC) from FRED, Federal Reserve Bank of St. Louis. Made by Theta Vega Works (https://www.instagram.com/theta_vega_works/). For education only; not investment advice.
 
 Alerts: follow Theta Vega Works on Instagram (https://www.instagram.com/theta_vega_works/) to get alerted when these gauges move into Watch or Stress.
 
-Rule of thumb: one gauge alone is noise; two or more in Stress together is the signal.
-
-## Gauges and zones
+Rule of thumb: one gauge alone is noise; two or## Financial system health
 
 - Fed repo borrowing, Standing Repo Facility ($ billions, FRED RPONTTLD): Calm < 5, Watch 5–50, Stress > 50
 - SOFR minus top of Fed target range (basis points, FRED SOFR and DFEDTARU): Calm < −10, Watch −10 to 0, Stress > 0
 - Discount window primary credit ($ billions, FRED WLCFLPCL): Calm < 10, Watch 10–50, Stress > 50
-- High-yield credit spread, ICE BofA US HY OAS (%, FRED BAMLH0A0HYM2): Calm < 4, Watch 4–5.5, Stress > 5.5
-- VIX (FRED VIXCLS): Calm < 20, Watch 20–30, Stress > 30
 - St. Louis Fed Financial Stress Index (FRED STLFSI4): Calm < 0, Watch 0–1, Stress > 1
+
+## Five market signals to watch
+
+1. Fear gauge (VIX, FRED VIXCLS): judged on direction. Calm under 20 and at or below its 20-day average; Watch falling after a spike or low but rising; Stress 20+ and rising, or above 30.
+2. Breadth: equal-weight S&P 500 (RSP) and small caps (IWM) vs the S&P 500 (SPY), 1-month return. Calm if both keep up (within 1 pt), Watch if one lags, Stress if both lag.
+3. S&P 500 vs its 200-day moving average (FRED SP500): Calm more than 1% above, Watch within 1% ("on the edge"), Stress more than 1% below.
+4. Junk bonds (HYG and the ICE BofA high-yield spread, FRED BAMLH0A0HYM2): recovering confirms a rally; dropping is an early warning. Calm under 4% and not widening; Watch above 4% or +0.25 pts in 20 days; Stress above 5.5% or +0.5 pts.
+5. Floor and ceiling: S&P 500 vs hand-set floor and breakout levels (https://forge7.ai/levels.json). Calm above the breakout, Watch in between, Stress below the floor.
+
+LFSI4): Calm < 0, Watch 0–1, Stress > 1
 
 ## Data
 
 - [Live dashboard](https://forge7.ai/): today's readings appear as plain text in the "What is the US financial stress level today?" answer
-- [data.json](https://forge7.ai/data.json): past year of every series as JSON, {"updated": ISO time, "series": {gauge: [[date, value], ...]}}; the "sofr" rows are [date, SOFR %, Fed ceiling %]
+- [data.json](https://forge7.ai/data.json): past year of every series as JSON (spx rows are [date, close, 200-day average]; etf holds SPY/RSP/IWM/HYG when connected), {"updated": ISO time, "series": {gauge: [[date, value], ...]}}; the "sofr" rows are [date, SOFR %, Fed ceiling %]
