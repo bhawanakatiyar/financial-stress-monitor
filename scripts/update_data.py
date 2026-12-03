@@ -6,6 +6,7 @@ Uses FRED's public CSV download (no API key needed). Run daily by
 import csv
 import io
 import json
+import re
 import ssl
 import sys
 import time
@@ -15,6 +16,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data.json"
+PAGE = ROOT / "index.html"
+SITEMAP = ROOT / "sitemap.xml"
+
+# Calm/stress lines; keep in step with GAUGES in index.html.
+ZONES = {"repo": (5, 50), "sofr": (-10, 0), "dw": (10, 50), "hy": (4, 5.5), "vix": (20, 30), "stress": (0, 1)}
+NAMES = {"repo": "Fed repo borrowing", "sofr": "SOFR vs the Fed ceiling", "dw": "Discount window loans",
+         "hy": "High-yield spread", "vix": "VIX", "stress": "St. Louis Fed Financial Stress Index"}
+FMT = {"repo": lambda v: f"${v:.1f}B", "sofr": lambda v: f"{v:+d} bps" if v else "0 bps", "dw": lambda v: f"${v:.1f}B",
+       "hy": lambda v: f"{v:.2f}%", "vix": lambda v: f"{v:.2f}", "stress": lambda v: f"{v:.2f}"}
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
 
 # python.org builds on macOS ship without trusted root certificates, so HTTPS
@@ -76,7 +86,46 @@ def main():
 
     payload = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "series": series}
     OUT.write_text(json.dumps(payload, separators=(",", ":")))
+    update_page(series, datetime.now(timezone.utc).date())
     print("Wrote", OUT, {k: (len(v), v[-1][0]) for k, v in series.items()})
+
+
+def nice_date(iso):
+    d = date.fromisoformat(iso)
+    return f"{d:%b} {d.day}, {d.year}"
+
+
+def update_page(series, today):
+    """Write the latest readings into index.html as plain text, so search engines
+    and AI answer engines that don't run JavaScript still see today's numbers."""
+    counts = {"calm": 0, "watch": 0, "stress": 0}
+    parts = []
+    for g in ZONES:
+        r = series[g][-1]
+        v = round((r[1] - r[2]) * 100) if g == "sofr" else r[1]
+        calm, stress = ZONES[g]
+        lvl = "calm" if v < calm else "stress" if v > stress else "watch"
+        counts[lvl] += 1
+        parts.append(f"{NAMES[g]} {FMT[g](v)} ({lvl}, {nice_date(r[0])})")
+    if counts["stress"] >= 2:
+        verdict = "Several gauges are flashing together. Check your cash buffer and leverage."
+    elif counts["watch"] + counts["stress"]:
+        verdict = "Some gauges are elevated, but not enough together to signal a crisis. Keep an eye on them."
+    else:
+        verdict = "Nothing is flashing: no action needed."
+    tally = f"<b>{counts['stress']}</b> in stress, <b>{counts['watch']}</b> on watch, <b>{counts['calm']}</b> calm. "
+    snaps = {
+        "take": tally + verdict,
+        "today": (f"As of {nice_date(today.isoformat())}, {counts['stress']} of 6 gauges are in stress, "
+                  f"{counts['watch']} on watch and {counts['calm']} calm. {verdict} Latest readings: "
+                  + "; ".join(parts) + "."),
+    }
+    html = PAGE.read_text()
+    for key, text in snaps.items():
+        html = re.sub(rf"(<!--SNAP:{key}-->).*?(<!--/SNAP-->)", lambda m: m.group(1) + text + m.group(2), html, flags=re.S)
+    html = re.sub(r'"dateModified": "[0-9-]+"', f'"dateModified": "{today.isoformat()}"', html)
+    PAGE.write_text(html)
+    SITEMAP.write_text(re.sub(r"<lastmod>[0-9-]+</lastmod>", f"<lastmod>{today.isoformat()}</lastmod>", SITEMAP.read_text()))
 
 
 if __name__ == "__main__":

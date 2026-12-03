@@ -1,0 +1,19 @@
+# US Financial Stress Monitor
+
+> A free one-page dashboard at https://forge7.ai/ tracking six public gauges of stress in the US financial system, each marked Calm, Watch or Stress. Updated every weekday (about 13:17 UTC) from FRED, Federal Reserve Bank of St. Louis. Made by Theta Vega Works (https://www.instagram.com/theta_vega_works/). For education only; not investment advice.
+
+Rule of thumb: one gauge alone is noise; two or more in Stress together is the signal.
+
+## Gauges and zones
+
+- Fed repo borrowing, Standing Repo Facility ($ billions, FRED RPONTTLD): Calm < 5, Watch 5–50, Stress > 50
+- SOFR minus top of Fed target range (basis points, FRED SOFR and DFEDTARU): Calm < −10, Watch −10 to 0, Stress > 0
+- Discount window primary credit ($ billions, FRED WLCFLPCL): Calm < 10, Watch 10–50, Stress > 50
+- High-yield credit spread, ICE BofA US HY OAS (%, FRED BAMLH0A0HYM2): Calm < 4, Watch 4–5.5, Stress > 5.5
+- VIX (FRED VIXCLS): Calm < 20, Watch 20–30, Stress > 30
+- St. Louis Fed Financial Stress Index (FRED STLFSI4): Calm < 0, Watch 0–1, Stress > 1
+
+## Data
+
+- [Live dashboard](https://forge7.ai/): today's readings appear as plain text in the "What is the US financial stress level today?" answer
+- [data.json](https://forge7.ai/data.json): past year of every series as JSON, {"updated": ISO time, "series": {gauge: [[date, value], ...]}}; the "sofr" rows are [date, SOFR %, Fed ceiling %]

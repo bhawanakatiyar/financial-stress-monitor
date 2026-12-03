@@ -3,8 +3,198 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>US Financial Stress Monitor</title>
-<meta name="description" content="Six plain-English gauges of stress in the US financial system, updated daily from FRED.">
+<title>US Financial Stress Monitor: Live Fed Repo, SOFR, VIX and Credit Spread Gauges</title>
+<meta name="description" content="Is the US financial system under stress today? Six plain-English gauges (Fed repo borrowing, SOFR vs the Fed ceiling, discount window loans, high-yield spreads, VIX and the St. Louis Fed Financial Stress Index), updated every weekday from FRED.">
+<link rel="canonical" href="https://forge7.ai/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Theta Vega Works (@theta_vega_works)">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 24a12 12 0 0 1 24 0' fill='none' stroke='%232f6bd8' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M16 24l6-9' stroke='%231f1e1b' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='24' r='3' fill='%231f1e1b'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="US Financial Stress Monitor">
+<meta property="og:url" content="https://forge7.ai/">
+<meta property="og:title" content="US Financial Stress Monitor">
+<meta property="og:description" content="Six plain-English gauges of US financial stress (repo, SOFR, discount window, credit spreads, VIX, St. Louis Fed index), updated every weekday from FRED.">
+<meta property="og:image" content="https://forge7.ai/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="US Financial Stress Monitor: six speedometer gauges reading Calm, Watch or Stress">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="US Financial Stress Monitor">
+<meta name="twitter:description" content="Six plain-English gauges of US financial stress, updated every weekday from FRED.">
+<meta name="twitter:image" content="https://forge7.ai/og-image.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Person",
+   "@id": "https://forge7.ai/#creator",
+   "name": "Theta Vega Works",
+   "alternateName": "@theta_vega_works",
+   "url": "https://www.instagram.com/theta_vega_works/",
+   "sameAs": [
+    "https://www.instagram.com/theta_vega_works/"
+   ]
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://forge7.ai/#website",
+   "url": "https://forge7.ai/",
+   "name": "US Financial Stress Monitor",
+   "creator": {
+    "@id": "https://forge7.ai/#creator"
+   },
+   "inLanguage": "en-US"
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://forge7.ai/#webpage",
+   "url": "https://forge7.ai/",
+   "name": "US Financial Stress Monitor: Live Fed Repo, SOFR, VIX and Credit Spread Gauges",
+   "description": "Is the US financial system under stress today? Six plain-English gauges (Fed repo borrowing, SOFR vs the Fed ceiling, discount window loans, high-yield spreads, VIX and the St. Louis Fed Financial Stress Index), updated every weekday from FRED.",
+   "isPartOf": {
+    "@id": "https://forge7.ai/#website"
+   },
+   "about": {
+    "@id": "https://forge7.ai/#dataset"
+   },
+   "author": {
+    "@id": "https://forge7.ai/#creator"
+   },
+   "dateModified": "2026-12-03",
+   "inLanguage": "en-US",
+   "primaryImageOfPage": "https://forge7.ai/og-image.png"
+  },
+  {
+   "@type": "Dataset",
+   "@id": "https://forge7.ai/#dataset",
+   "name": "US Financial Stress Monitor daily gauges",
+   "description": "Past year of six US financial-stress series from FRED, with Calm/Watch/Stress zones: Standing Repo Facility usage (RPONTTLD), SOFR and the Fed funds target ceiling (SOFR, DFEDTARU), discount window primary credit (WLCFLPCL), ICE BofA US high-yield OAS (BAMLH0A0HYM2), VIX (VIXCLS) and St. Louis Fed Financial Stress Index (STLFSI4).",
+   "url": "https://forge7.ai/",
+   "creator": {
+    "@id": "https://forge7.ai/#creator"
+   },
+   "isAccessibleForFree": true,
+   "dateModified": "2026-12-03",
+   "temporalCoverage": "P1Y",
+   "spatialCoverage": "United States",
+   "isBasedOn": "https://fred.stlouisfed.org/",
+   "keywords": [
+    "financial stress",
+    "systemic risk",
+    "repo",
+    "SOFR",
+    "discount window",
+    "high-yield spread",
+    "VIX",
+    "STLFSI",
+    "FRED"
+   ],
+   "variableMeasured": [
+    "Fed repo borrowing ($B)",
+    "SOFR minus Fed ceiling (bps)",
+    "Discount window loans ($B)",
+    "High-yield spread (%)",
+    "VIX",
+    "St. Louis Fed Financial Stress Index"
+   ],
+   "distribution": {
+    "@type": "DataDownload",
+    "encodingFormat": "application/json",
+    "contentUrl": "https://forge7.ai/data.json"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://forge7.ai/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What is the US Financial Stress Monitor?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A free one-page dashboard that tracks six public gauges of strain in the US financial system: Fed repo borrowing, the SOFR overnight rate versus the Fed's ceiling, discount window loans, the high-yield credit spread, the VIX, and the St. Louis Fed Financial Stress Index. Each is marked Calm, Watch or Stress."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I tell if the financial system is under stress?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Look for several gauges turning to Watch or Stress at the same time. One gauge alone is usually noise. Two or more in Stress together is the signal worth acting on, for example by checking your cash buffer and leverage."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What does Fed repo borrowing measure?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "How much cash banks borrow overnight from the Federal Reserve's Standing Repo Facility (FRED series RPONTTLD). Spikes at month-end, quarter-end and year-end are normal; heavy use in the middle of a month suggests cash is scarce. Calm is under $5 billion, Stress is over $50 billion."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What does SOFR above the Fed ceiling mean?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "SOFR is the rate banks pay for overnight cash secured by Treasuries. When it sits at or above the top of the Fed's target range (DFEDTARU), cash in the system is getting scarce. Calm is more than 10 basis points below the ceiling; Stress is above it."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What are discount window loans?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Emergency lending from the Federal Reserve to banks (FRED series WLCFLPCL, primary credit). Usage hit a record of about $153 billion in the March 2023 bank crisis. Calm is under $10 billion, Stress is over $50 billion."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is the high-yield credit spread?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The extra yield riskier companies pay over Treasuries (ICE BofA US High Yield Index option-adjusted spread, FRED BAMLH0A0HYM2). Bond investors often get nervous before stock investors. Calm is under 4%, Stress is over 5.5%."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is the VIX?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The Cboe Volatility Index: expected S&P 500 swings over the next 30 days, priced from options (FRED VIXCLS). Calm is under 20, Stress is over 30."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What is the St. Louis Fed Financial Stress Index?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "A weekly index that blends 18 market signals into one number (FRED STLFSI4). Zero is average stress; below zero is calmer than average. Calm is below 0, Stress is above 1."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How often is the data updated?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Every weekday at about 13:17 UTC, from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis). Daily series lag by one business day; the discount window and St. Louis Fed index are weekly."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do these gauges predict a market crash?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. The zones are rules of thumb, not official cutoffs, and these gauges rarely give weeks of warning. Their value is keeping you from being overextended when several turn red at once. Repo borrowing and SOFR jump around month-end, quarter-end and year-end for calendar reasons. This site is for education only and is not investment advice."
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <style>
   :root {
@@ -28,7 +218,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .head h3 { font-size: 15px; font-weight: 600; margin: 0; }
   .pill { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
   .pill.calm { color: var(--ok); } .pill.watch { color: var(--warn); } .pill.stress { color: var(--bad); }
   .val { font-family: var(--serif); font-size: 34px; font-variant-numeric: tabular-nums; margin: 8px 0 0; min-height: 1.2em; }
@@ -48,6 +238,12 @@
   footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
   footer a { color: inherit; }
   .err { color: var(--bad); }
+  .byline { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .byline a, .faq a { color: var(--accent); }
+  .faq { margin-top: 40px; max-width: 760px; font-size: 15px; }
+  .faq h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 0 0 4px; }
+  .faq h3 { font-size: 15px; margin: 20px 0 4px; }
+  .faq p { margin: 0; }
   .dials { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 8px; }
   .dial { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 10px 10px;
           text-align: center; color: inherit; text-decoration: none; }
@@ -67,29 +263,30 @@
 <body>
 <main class="wrap">
   <h1>US Financial Stress Monitor</h1>
-  <p class="take" id="takeaway">Loading the latest data…</p>
+  <p class="byline">By <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank">@theta_vega_works</a> on Instagram</p>
+  <p class="take" id="takeaway"><!--SNAP:take--><b>0</b> in stress, <b>1</b> on watch, <b>5</b> calm. Some gauges are elevated, but not enough together to signal a crisis. Keep an eye on them.<!--/SNAP--></p>
   <p class="note">Six public gauges of strain in the US financial system, updated each weekday from FRED (Federal Reserve Bank of St. Louis). One gauge alone is noise; watch for several moving together. <span id="updated"></span></p>
 
   <div class="dials" id="dials" aria-label="Current reading of each gauge"></div>
 
-  <h3 class="group">Funding plumbing</h3>
+  <h2 class="group">Funding plumbing</h2>
   <div class="grid">
-    <section class="card" data-gauge="repo">
-      <div class="head"><h2>Fed repo borrowing</h2><span class="pill"></span></div>
+    <section class="card" id="repo" data-gauge="repo">
+      <div class="head"><h3>Fed repo borrowing</h3><span class="pill"></span></div>
       <div class="val">—</div>
       <p class="sub">Daily, $ billions · <span class="asof"></span> · FRED RPONTTLD</p>
       <p class="what">Cash banks borrow overnight from the Fed's Standing Repo Facility. Spikes at month-end and year-end are normal; heavy use mid-month isn't.</p>
       <div class="chart"></div><p class="zones"></p>
     </section>
-    <section class="card" data-gauge="sofr">
-      <div class="head"><h2>Overnight rate vs Fed ceiling</h2><span class="pill"></span></div>
+    <section class="card" id="sofr" data-gauge="sofr">
+      <div class="head"><h3>Overnight rate vs Fed ceiling</h3><span class="pill"></span></div>
       <div class="val">—</div>
       <p class="sub">SOFR minus top of Fed range, basis points · <span class="asof"></span> · FRED SOFR, DFEDTARU</p>
       <p class="what">What banks pay each other for overnight cash. Sitting at or above the Fed's ceiling means cash is getting scarce.</p>
       <div class="chart"></div><p class="zones"></p>
     </section>
-    <section class="card" data-gauge="dw">
-      <div class="head"><h2>Discount window loans</h2><span class="pill"></span></div>
+    <section class="card" id="dw" data-gauge="dw">
+      <div class="head"><h3>Discount window loans</h3><span class="pill"></span></div>
       <div class="val">—</div>
       <p class="sub">Weekly, $ billions · <span class="asof"></span> · FRED WLCFLPCL</p>
       <p class="what">The Fed's emergency lending to banks. It hit a record of about $153B in the March 2023 bank crisis.</p>
@@ -97,24 +294,24 @@
     </section>
   </div>
 
-  <h3 class="group">Credit and market fear</h3>
+  <h2 class="group">Credit and market fear</h2>
   <div class="grid">
-    <section class="card" data-gauge="hy">
-      <div class="head"><h2>High-yield credit spread</h2><span class="pill"></span></div>
+    <section class="card" id="hy" data-gauge="hy">
+      <div class="head"><h3>High-yield credit spread</h3><span class="pill"></span></div>
       <div class="val">—</div>
       <p class="sub">Daily, % over Treasuries · <span class="asof"></span> · FRED BAMLH0A0HYM2</p>
       <p class="what">Extra interest riskier companies pay to borrow. Bond investors often get nervous before stock investors do.</p>
       <div class="chart"></div><p class="zones"></p>
     </section>
-    <section class="card" data-gauge="vix">
-      <div class="head"><h2>VIX (stock market fear)</h2><span class="pill"></span></div>
+    <section class="card" id="vix" data-gauge="vix">
+      <div class="head"><h3>VIX (stock market fear)</h3><span class="pill"></span></div>
       <div class="val">—</div>
       <p class="sub">Daily close · <span class="asof"></span> · FRED VIXCLS</p>
       <p class="what">Expected S&amp;P 500 swings over the next 30 days, priced from options.</p>
       <div class="chart"></div><p class="zones"></p>
     </section>
-    <section class="card" data-gauge="stress">
-      <div class="head"><h2>St. Louis Fed stress index</h2><span class="pill"></span></div>
+    <section class="card" id="stress" data-gauge="stress">
+      <div class="head"><h3>St. Louis Fed stress index</h3><span class="pill"></span></div>
       <div class="val">—</div>
       <p class="sub">Weekly · <span class="asof"></span> · FRED STLFSI4</p>
       <p class="what">One number blending 18 market signals. Zero is average stress; below zero is calmer than average.</p>
@@ -122,15 +319,32 @@
     </section>
   </div>
 
-  <details>
-    <summary>How to read this</summary>
-    <ul>
-      <li>The zones are rules of thumb, not official cutoffs. They flag "worth a look", not crashes.</li>
-      <li>Repo borrowing and the overnight rate jump around month-end, quarter-end and year-end for calendar reasons. A spike on those dates is usually plumbing, not panic.</li>
-      <li>These gauges won't give weeks of warning. Their value is keeping you from being overextended when several turn red at once.</li>
-    </ul>
-  </details>
-  <footer>Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a>; ICE BofA and CBOE series via FRED. For education only; not investment advice.</footer>
+  <section class="faq" id="faq">
+    <h2>Questions and answers</h2>
+    <h3>What is the US financial stress level today?</h3>
+    <p id="today"><!--SNAP:today-->As of Dec 3, 2026, 0 of 6 gauges are in stress, 1 on watch and 5 calm. Some gauges are elevated, but not enough together to signal a crisis. Keep an eye on them. Latest readings: Fed repo borrowing $1.0B (calm, Dec 3, 2026); SOFR vs the Fed ceiling -1 bps (watch, Dec 2, 2026); Discount window loans $8.9B (calm, Nov 25, 2026); High-yield spread 3.48% (calm, Dec 2, 2026); VIX 18.38 (calm, Dec 2, 2026); St. Louis Fed Financial Stress Index -0.14 (calm, Nov 27, 2026).<!--/SNAP--></p>
+    <h3>What is the US Financial Stress Monitor?</h3>
+    <p>A free one-page dashboard that tracks six public gauges of strain in the US financial system: Fed repo borrowing, the SOFR overnight rate versus the Fed's ceiling, discount window loans, the high-yield credit spread, the VIX, and the St. Louis Fed Financial Stress Index. Each is marked Calm, Watch or Stress.</p>
+    <h3>How do I tell if the financial system is under stress?</h3>
+    <p>Look for several gauges turning to Watch or Stress at the same time. One gauge alone is usually noise. Two or more in Stress together is the signal worth acting on, for example by checking your cash buffer and leverage.</p>
+    <h3>What does Fed repo borrowing measure?</h3>
+    <p>How much cash banks borrow overnight from the Federal Reserve's Standing Repo Facility (FRED series RPONTTLD). Spikes at month-end, quarter-end and year-end are normal; heavy use in the middle of a month suggests cash is scarce. Calm is under $5 billion, Stress is over $50 billion.</p>
+    <h3>What does SOFR above the Fed ceiling mean?</h3>
+    <p>SOFR is the rate banks pay for overnight cash secured by Treasuries. When it sits at or above the top of the Fed's target range (DFEDTARU), cash in the system is getting scarce. Calm is more than 10 basis points below the ceiling; Stress is above it.</p>
+    <h3>What are discount window loans?</h3>
+    <p>Emergency lending from the Federal Reserve to banks (FRED series WLCFLPCL, primary credit). Usage hit a record of about $153 billion in the March 2023 bank crisis. Calm is under $10 billion, Stress is over $50 billion.</p>
+    <h3>What is the high-yield credit spread?</h3>
+    <p>The extra yield riskier companies pay over Treasuries (ICE BofA US High Yield Index option-adjusted spread, FRED BAMLH0A0HYM2). Bond investors often get nervous before stock investors. Calm is under 4%, Stress is over 5.5%.</p>
+    <h3>What is the VIX?</h3>
+    <p>The Cboe Volatility Index: expected S&amp;P 500 swings over the next 30 days, priced from options (FRED VIXCLS). Calm is under 20, Stress is over 30.</p>
+    <h3>What is the St. Louis Fed Financial Stress Index?</h3>
+    <p>A weekly index that blends 18 market signals into one number (FRED STLFSI4). Zero is average stress; below zero is calmer than average. Calm is below 0, Stress is above 1.</p>
+    <h3>How often is the data updated?</h3>
+    <p>Every weekday at about 13:17 UTC, from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis). Daily series lag by one business day; the discount window and St. Louis Fed index are weekly.</p>
+    <h3>Do these gauges predict a market crash?</h3>
+    <p>No. The zones are rules of thumb, not official cutoffs, and these gauges rarely give weeks of warning. Their value is keeping you from being overextended when several turn red at once. Repo borrowing and SOFR jump around month-end, quarter-end and year-end for calendar reasons. This site is for education only and is not investment advice.</p>
+  </section>
+  <footer>Made by <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank">@theta_vega_works</a> on Instagram · Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a>; ICE BofA and CBOE series via FRED. For education only; not investment advice.</footer>
 </main>
 
 <script>
@@ -209,7 +423,7 @@ function drawChart(el, g, raw) {
   const pad = (hi - lo) * 0.08 || 1;
   const y = d3.scaleLinear().domain([cfg.zero ? 0 : lo - pad, hi + pad]).nice().range([H - m.b, m.t]);
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
-    .attr('role', 'img').attr('aria-label', el.closest('section').querySelector('h2').textContent + ' over the past year');
+    .attr('role', 'img').attr('aria-label', el.closest('section').querySelector('h3').textContent + ' over the past year');
 
   if (g !== 'sofr') {
     const [y0, y1] = y.domain();

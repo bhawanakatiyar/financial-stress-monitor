@@ -17,6 +17,8 @@ Zones are rules of thumb, set in `GAUGES` near the top of the script in `index.h
 
 - `index.html`: the page. A single static file that reads `data.json`.
 - `scripts/update_data.py`: downloads the series from FRED's public CSV endpoint (no API key) and rewrites `data.json`.
+- The script also writes today's readings as plain text into `index.html` (between `<!--SNAP:...-->` markers) and bumps `sitemap.xml`, so search engines and AI answer engines see current numbers without running JavaScript.
+- `robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.png`: search, AI-crawler and social-share files for https://forge7.ai/.
 - `.github/workflows/update-data.yml`: runs the script every weekday at 13:17 UTC and commits the new `data.json`. GitHub Pages then republishes the site.
 
 ## Setup (one time)
