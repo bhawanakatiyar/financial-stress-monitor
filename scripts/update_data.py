@@ -1,8 +1,7 @@
 """Pull the dashboard's series and write data.json, then prerender today's readings into index.html.
 
-FRED (public CSV, no key): the four financial-system gauges, plus VIX, the high-yield spread and the S&P 500.
-Tiingo (optional, free key in TIINGO_API_KEY): SPY, RSP, IWM and HYG prices for breadth and junk bonds.
-Without the key, those parts show "not connected" and everything else still updates.
+Everything comes from FRED's public CSV download (no API key): the four financial-system gauges,
+plus VIX, the high-yield spread, the S&P 500, the Nasdaq-100 and the Dow Jones Composite.
 
 Run daily by .github/workflows/update-data.yml; safe to run by hand: python scripts/update_data.py
 """
@@ -10,7 +9,6 @@ import csv
 import html as htmllib
 import io
 import json
-import os
 import re
 import ssl
 import sys
@@ -25,8 +23,6 @@ PAGE = ROOT / "index.html"
 SITEMAP = ROOT / "sitemap.xml"
 LEVELS = ROOT / "levels.json"
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
-TIINGO = "https://api.tiingo.com/tiingo/daily/{t}/prices?startDate={start}"
-ETFS = ["SPY", "RSP", "IWM", "HYG"]
 
 # python.org builds on macOS ship without trusted root certificates, so HTTPS
 # fails with CERTIFICATE_VERIFY_FAILED. Use certifi's bundle when available;
@@ -70,41 +66,16 @@ def fetch(series_id, start):
     return rows
 
 
-def fetch_etfs(start):
-    """Adjusted closes from Tiingo, or None if the key is missing or the call fails.
-    These raw prices stay in memory only: derive_etfs() turns them into the published numbers."""
-    key = os.environ.get("TIINGO_API_KEY", "").strip()
-    if not key:
-        print("TIINGO_API_KEY not set: breadth and HYG stay as before", file=sys.stderr)
-        return None
-    out = {}
-    try:
-        for t in ETFS:
-            rows = json.loads(get(TIINGO.format(t=t, start=start.isoformat()), {"Authorization": f"Token {key}"}))
-            out[t] = [(r["date"][:10], r["adjClose"]) for r in rows if r.get("adjClose") is not None]
-            if len(out[t]) < 60:
-                raise ValueError(f"{t}: only {len(out[t])} rows")
-        return out
-    except Exception as e:
-        print(f"Tiingo failed, keeping previous breadth and HYG: {e}", file=sys.stderr)
-        return None
-
-
-def derive_etfs(raw):
-    """Publish only derived figures, never raw prices (data-licence friendly):
-    breadth = 1-month return gap of RSP and IWM vs SPY, plus 6-month performance indexed to 100;
-    hyg = % above or below its 50-day average."""
-    ret = {t: (raw[t][-1][1] / raw[t][-22][1] - 1) * 100 for t in ("SPY", "RSP", "IWM")}
-    idx = {}
-    for t in ("SPY", "RSP", "IWM"):
-        rows = raw[t][-126:]
-        base = rows[0][1]
-        idx[t] = [[d, round(v / base * 100, 2)] for d, v in rows]
-    h = [v for _, v in raw["HYG"]]
-    return {
-        "breadth": {"date": raw["SPY"][-1][0], "lag": {t: round(ret[t] - ret["SPY"], 2) for t in ("RSP", "IWM")}, "idx": idx},
-        "hyg": {"date": raw["HYG"][-1][0], "vs50": round((h[-1] / (sum(h[-50:]) / 50) - 1) * 100, 2)},
-    }
+def derive_breadth(spx, ndx, djca):
+    """Breadth proxy, "big tech vs the rest": 1-month (21 trading days) return gaps on dates all three share,
+    plus 6-month performance indexed to 100 for the chart."""
+    a, n, d = dict(spx), dict(ndx), dict(djca)
+    days = [x for x, _ in spx if x in n and x in d]
+    ret = lambda s: (s[days[-1]] / s[days[-22]] - 1) * 100
+    win = days[-126:]
+    idx = lambda s: [[x, round(s[x] / s[win[0]] * 100, 2)] for x in win]
+    return {"date": days[-1], "rest": round(ret(d) - ret(a), 2), "vs_tech": round(ret(a) - ret(n), 2),
+            "idx": {"SPX": idx(a), "NDX": idx(n), "DJCA": idx(d)}}
 
 
 def sma(values, n):
@@ -115,7 +86,6 @@ def main():
     today = date.today()
     daily_start = today - timedelta(days=365)
     weekly_start = today - timedelta(days=550)
-    previous = json.loads(OUT.read_text()) if OUT.exists() else {}
 
     series = {}
     series["repo"] = [[d, round(v, 3)] for d, v in fetch("RPONTTLD", daily_start)]
@@ -141,9 +111,10 @@ def main():
     ma = sma([v for _, v in spx], 200)
     series["spx"] = [[d, round(v, 2), round(m, 2) if m else None] for (d, v), m in zip(spx, ma) if d >= daily_start.isoformat()]
 
-    raw = fetch_etfs(daily_start - timedelta(days=100))
-    derived = derive_etfs(raw) if raw else {k: previous.get("series", {}).get(k) for k in ("breadth", "hyg")}
-    series.update({k: v for k, v in derived.items() if v})
+    # Breadth proxy: does the rest of the market (Dow Jones Composite) keep up, and does the S&P keep up with big tech (Nasdaq-100)?
+    wide_start = daily_start - timedelta(days=60)
+    series["breadth"] = derive_breadth([r for r in spx if r[0] >= wide_start.isoformat()],
+                                       fetch("NASDAQ100", wide_start), fetch("DJCA", wide_start))
 
     payload = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "series": series}
     OUT.write_text(json.dumps(payload, separators=(",", ":")))
@@ -167,12 +138,10 @@ def vix_signal(rows):
 
 
 def breadth_signal(b):
-    if not b:
-        return None
-    lag = b["lag"]
-    keep = sum(1 for t in lag if lag[t] >= -1)
+    keep = (b["rest"] >= -1) + (b["vs_tech"] >= -1)
     lvl, desc = {2: ("calm", "broad"), 1: ("watch", "mixed"), 0: ("stress", "narrow")}[keep]
-    return lvl, f"{desc}: over 1 month RSP {lag['RSP']:+.1f} pts and IWM {lag['IWM']:+.1f} pts vs the S&P 500", b["date"]
+    return lvl, (f"{desc}: over 1 month the Dow Jones Composite is {b['rest']:+.1f} pts vs the S&P 500, "
+                 f"and the S&P 500 is {b['vs_tech']:+.1f} pts vs the Nasdaq-100"), b["date"]
 
 
 def trend_signal(rows):
@@ -182,7 +151,7 @@ def trend_signal(rows):
     return lvl, f"{c:,.0f}, {pct:+.1f}% vs its 200-day average of {m:,.0f} ({desc})", d
 
 
-def junk_signal(rows, hyg):
+def junk_signal(rows):
     v, chg = rows[-1][1], rows[-1][1] - rows[-21][1]
     if v > 5.5 or chg >= 0.5:
         lvl, desc = "stress", "early warning: spreads widening"
@@ -191,8 +160,6 @@ def junk_signal(rows, hyg):
     else:
         lvl, desc = "calm", "recovering, confirming the rally" if chg < 0 else "steady"
     txt = f"high-yield spread {v:.2f}% ({chg:+.2f} pts over 20 days), {desc}"
-    if hyg:
-        txt += f"; HYG {hyg['vs50']:+.1f}% vs its 50-day average"
     return lvl, txt, rows[-1][0]
 
 
@@ -234,8 +201,8 @@ def update_page(series, lv, today):
         sys_counts[lvl] += 1
         sys_parts.append(f"{NAMES[g]} {FMT[g](v)} ({lvl}, {nice_date(r[0])})")
 
-    signals = [("Fear gauge (VIX)", vix_signal(series["vix"])), ("Breadth", breadth_signal(series.get("breadth"))),
-               ("S&P 500 vs 200-day average", trend_signal(series["spx"])), ("Junk bonds", junk_signal(series["hy"], series.get("hyg"))),
+    signals = [("Fear gauge (VIX)", vix_signal(series["vix"])), ("Breadth", breadth_signal(series["breadth"])),
+               ("S&P 500 vs 200-day average", trend_signal(series["spx"])), ("Junk bonds", junk_signal(series["hy"])),
                ("Floor and ceiling", levels_signal(series["spx"], lv))]
     mk_counts = {"calm": 0, "watch": 0, "stress": 0}
     mk_parts = []
@@ -252,15 +219,14 @@ def update_page(series, lv, today):
     mk_verdict = ("Several market signals are flashing warnings." if mk_counts["stress"] >= 2
                   else "The market's trend looks healthy across the board." if mk_counts["calm"] == n_mk
                   else "Market signals are mixed; watch for them to line up.")
-    pending = "" if n_mk == 5 else " (breadth not connected yet)"
 
     f, b = lv["floor"], lv["breakout"]
     snaps = {
         "take": (f'<span class="tk">Financial system: {tally(sys_counts)}. {sys_verdict}</span> '
-                 f'<span class="tk">Market signals: {tally(mk_counts)}{pending}. {mk_verdict}</span>'),
+                 f'<span class="tk">Market signals: {tally(mk_counts)}. {mk_verdict}</span>'),
         "today": (f"As of {nice_date(today.isoformat())}: financial system health has {sys_counts['stress']} of 4 gauges in stress, "
                   f"{sys_counts['watch']} on watch and {sys_counts['calm']} calm. {sys_verdict} "
-                  f"Market signals: {mk_counts['calm']} of {n_mk} calm, {mk_counts['watch']} on watch, {mk_counts['stress']} in stress{pending}. "
+                  f"Market signals: {mk_counts['calm']} of {n_mk} calm, {mk_counts['watch']} on watch, {mk_counts['stress']} in stress. "
                   f"{mk_verdict} Latest readings: " + "; ".join(sys_parts + mk_parts) + "."),
         "levels": (f"The floor is {f['level']:,.0f}{note(f)} and the breakout line is {b['level']:,.0f}{note(b)}. "
                    "A close above the breakout line is Calm, between the two is Watch, and below the floor is Stress. "
