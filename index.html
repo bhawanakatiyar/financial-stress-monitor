@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US Financial Stress Monitor</title>
+<meta name="description" content="Six plain-English gauges of stress in the US financial system, updated daily from FRED.">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<style>
+  :root {
+    --bg: #faf9f5; --panel: #ffffff; --fg: #1f1e1b; --muted: #6b6a65; --line: #e5e3dc;
+    --accent: #2f6bd8; --ok: #2e7d4f; --warn: #b7791f; --bad: #c0392b; --axis: #d4d2ca;
+    --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1a1917; --panel: #24231f; --fg: #ecebe6; --muted: #a09e96; --line: #3a3934;
+      --accent: #6d9cf0; --ok: #5cb97f; --warn: #e0a84a; --bad: #e46a5d; --axis: #4a4943; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.45; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 5vw, 40px); margin: 0 0 8px; }
+  .take { font-size: 19px; margin: 0 0 6px; }
+  .take b { font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 13px; margin: 0 0 28px; }
+  .group { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; margin: 28px 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .head h2 { font-size: 15px; font-weight: 600; margin: 0; }
+  .pill { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .pill.calm { color: var(--ok); } .pill.watch { color: var(--warn); } .pill.stress { color: var(--bad); }
+  .val { font-family: var(--serif); font-size: 34px; font-variant-numeric: tabular-nums; margin: 8px 0 0; min-height: 1.2em; }
+  .sub { color: var(--muted); font-size: 12px; margin: 2px 0 10px; }
+  .what { font-size: 14px; margin: 0 0 10px; }
+  .chart { position: relative; min-height: 150px; }
+  .chart svg { display: block; width: 100%; }
+  .chart .tick text { fill: var(--muted); font-size: 11px; font-family: var(--sans); }
+  .chart .tick line, .chart .domain { stroke: var(--axis); }
+  .tip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(0,0,0,.12);
+         border-radius: 8px; padding: 4px 8px; font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tip span { color: var(--muted); }
+  .zones { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+  details { margin-top: 36px; font-size: 14px; }
+  summary { cursor: pointer; font-weight: 600; }
+  li { margin-bottom: 6px; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 12px; }
+  footer a { color: inherit; }
+  .err { color: var(--bad); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>US Financial Stress Monitor</h1>
+  <p class="take" id="takeaway">Loading the latest data…</p>
+  <p class="note">Six public gauges of strain in the US financial system, updated each weekday from FRED (Federal Reserve Bank of St. Louis). One gauge alone is noise; watch for several moving together. <span id="updated"></span></p>
+
+  <h3 class="group">Funding plumbing</h3>
+  <div class="grid">
+    <section class="card" data-gauge="repo">
+      <div class="head"><h2>Fed repo borrowing</h2><span class="pill"></span></div>
+      <div class="val">—</div>
+      <p class="sub">Daily, $ billions · <span class="asof"></span> · FRED RPONTTLD</p>
+      <p class="what">Cash banks borrow overnight from the Fed's Standing Repo Facility. Spikes at month-end and year-end are normal; heavy use mid-month isn't.</p>
+      <div class="chart"></div><p class="zones"></p>
+    </section>
+    <section class="card" data-gauge="sofr">
+      <div class="head"><h2>Overnight rate vs Fed ceiling</h2><span class="pill"></span></div>
+      <div class="val">—</div>
+      <p class="sub">SOFR minus top of Fed range, basis points · <span class="asof"></span> · FRED SOFR, DFEDTARU</p>
+      <p class="what">What banks pay each other for overnight cash. Sitting at or above the Fed's ceiling means cash is getting scarce.</p>
+      <div class="chart"></div><p class="zones"></p>
+    </section>
+    <section class="card" data-gauge="dw">
+      <div class="head"><h2>Discount window loans</h2><span class="pill"></span></div>
+      <div class="val">—</div>
+      <p class="sub">Weekly, $ billions · <span class="asof"></span> · FRED WLCFLPCL</p>
+      <p class="what">The Fed's emergency lending to banks. It hit a record of about $153B in the March 2023 bank crisis.</p>
+      <div class="chart"></div><p class="zones"></p>
+    </section>
+  </div>
+
+  <h3 class="group">Credit and market fear</h3>
+  <div class="grid">
+    <section class="card" data-gauge="hy">
+      <div class="head"><h2>High-yield credit spread</h2><span class="pill"></span></div>
+      <div class="val">—</div>
+      <p class="sub">Daily, % over Treasuries · <span class="asof"></span> · FRED BAMLH0A0HYM2</p>
+      <p class="what">Extra interest riskier companies pay to borrow. Bond investors often get nervous before stock investors do.</p>
+      <div class="chart"></div><p class="zones"></p>
+    </section>
+    <section class="card" data-gauge="vix">
+      <div class="head"><h2>VIX (stock market fear)</h2><span class="pill"></span></div>
+      <div class="val">—</div>
+      <p class="sub">Daily close · <span class="asof"></span> · FRED VIXCLS</p>
+      <p class="what">Expected S&amp;P 500 swings over the next 30 days, priced from options.</p>
+      <div class="chart"></div><p class="zones"></p>
+    </section>
+    <section class="card" data-gauge="stress">
+      <div class="head"><h2>St. Louis Fed stress index</h2><span class="pill"></span></div>
+      <div class="val">—</div>
+      <p class="sub">Weekly · <span class="asof"></span> · FRED STLFSI4</p>
+      <p class="what">One number blending 18 market signals. Zero is average stress; below zero is calmer than average.</p>
+      <div class="chart"></div><p class="zones"></p>
+    </section>
+  </div>
+
+  <details>
+    <summary>How to read this</summary>
+    <ul>
+      <li>The zones are rules of thumb, not official cutoffs. They flag "worth a look", not crashes.</li>
+      <li>Repo borrowing and the overnight rate jump around month-end, quarter-end and year-end for calendar reasons. A spike on those dates is usually plumbing, not panic.</li>
+      <li>These gauges won't give weeks of warning. Their value is keeping you from being overextended when several turn red at once.</li>
+    </ul>
+  </details>
+  <footer>Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a>; ICE BofA and CBOE series via FRED. For education only; not investment advice.</footer>
+</main>
+
+<script>
+const GAUGES = {
+  repo:   { calm: 5,   stress: 50,  kind: 'bar',  zero: true,  fmt: v => '$' + v.toFixed(1) + 'B', tip: v => '$' + v.toFixed(2) + 'B',
+            zone: 'Calm under $5B · Watch $5–50B · Stress over $50B' },
+  sofr:   { calm: -10, stress: 0,   kind: 'sofr', fmt: v => (v > 0 ? '+' : '') + v + ' bps',
+            zone: 'Calm more than 10 bps below the ceiling · Watch within 10 bps · Stress above it' },
+  dw:     { calm: 10,  stress: 50,  kind: 'line', zero: true,  fmt: v => '$' + v.toFixed(1) + 'B', tip: v => '$' + v.toFixed(2) + 'B',
+            zone: 'Calm under $10B · Watch $10–50B · Stress over $50B' },
+  hy:     { calm: 4,   stress: 5.5, kind: 'line', fmt: v => v.toFixed(2) + '%', tip: v => v.toFixed(2) + '%',
+            zone: 'Calm under 4% · Watch 4–5.5% · Stress over 5.5%' },
+  vix:    { calm: 20,  stress: 30,  kind: 'line', fmt: v => v.toFixed(2), tip: v => v.toFixed(2),
+            zone: 'Calm under 20 · Watch 20–30 · Stress over 30' },
+  stress: { calm: 0,   stress: 1,   kind: 'line', fmt: v => v.toFixed(2), tip: v => v.toFixed(2),
+            zone: 'Calm below 0 · Watch 0 to 1 · Stress above 1' }
+};
+const parse = d3.utcParse('%Y-%m-%d');
+const fmtDate = d3.utcFormat('%b %-d, %Y');
+const level = (g, v) => v < GAUGES[g].calm ? 'calm' : v > GAUGES[g].stress ? 'stress' : 'watch';
+
+function latest(g, rows) {
+  const r = rows[rows.length - 1];
+  const v = g === 'sofr' ? Math.round((r[1] - r[2]) * 100) : r[1];
+  return { date: r[0], value: v, level: level(g, v) };
+}
+
+function drawChart(el, g, raw) {
+  const cfg = GAUGES[g];
+  const rows = raw.map(r => ({ d: parse(r[0]), v: r[1], c: r[2] }));
+  el.replaceChildren();
+  const W = Math.max(240, el.clientWidth), H = 150, m = { t: 8, r: 8, b: 22, l: 40 };
+  const x = d3.scaleUtc().domain(d3.extent(rows, r => r.d)).range([m.l, W - m.r]);
+  let lo = d3.min(rows, r => r.v), hi = d3.max(rows, r => r.v);
+  if (g === 'sofr') hi = Math.max(hi, d3.max(rows, r => r.c));
+  else if (g !== 'repo') { hi = Math.max(hi, cfg.calm); lo = Math.min(lo, cfg.calm); }
+  const pad = (hi - lo) * 0.08 || 1;
+  const y = d3.scaleLinear().domain([cfg.zero ? 0 : lo - pad, hi + pad]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', el.closest('section').querySelector('h2').textContent + ' over the past year');
+
+  if (g !== 'sofr') {
+    const [y0, y1] = y.domain();
+    const band = (a, b, color) => {
+      const top = Math.min(b, y1), bot = Math.max(a, y0);
+      if (top > bot) svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(top))
+        .attr('height', y(bot) - y(top)).style('fill', color).style('fill-opacity', 0.13);
+    };
+    band(cfg.calm, cfg.stress, 'var(--warn)');
+    band(cfg.stress, Infinity, 'var(--bad)');
+  }
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`)
+    .call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 80))).tickFormat(d3.utcFormat('%b')).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSizeOuter(0))
+    .call(a => a.select('.domain').remove());
+
+  if (cfg.kind === 'bar') {
+    const bw = Math.max(1, (W - m.l - m.r) / rows.length - 0.5);
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', r => x(r.d) - bw / 2).attr('width', bw)
+      .attr('y', r => y(Math.max(0, r.v))).attr('height', r => Math.abs(y(r.v) - y(0)))
+      .style('fill', 'var(--accent)');
+  } else {
+    if (g === 'sofr') {
+      svg.append('path').datum(rows).attr('d', d3.line().x(r => x(r.d)).y(r => y(r.c)).curve(d3.curveStepAfter))
+        .style('fill', 'none').style('stroke', 'var(--bad)').style('stroke-width', 1.5).style('stroke-dasharray', '4 3');
+      const lg = svg.append('g').attr('transform', `translate(${m.l + 6},${m.t + 10})`).style('font-size', '11px');
+      lg.append('text').text('— SOFR').style('fill', 'var(--accent)');
+      lg.append('text').attr('x', 62).text('- - Fed ceiling').style('fill', 'var(--bad)');
+    }
+    svg.append('path').datum(rows).attr('d', d3.line().x(r => x(r.d)).y(r => y(r.v)))
+      .style('fill', 'none').style('stroke', 'var(--accent)').style('stroke-width', 1.6);
+  }
+
+  const dot = svg.append('circle').attr('r', 3.5).style('fill', 'var(--accent)').style('display', 'none');
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; el.appendChild(tip);
+  const bis = d3.bisector(r => r.d).center;
+  const show = ev => {
+    const [px] = d3.pointer(ev, svg.node());
+    const scale = svg.node().getBoundingClientRect().width / W;
+    const r = rows[bis(rows, x.invert(px))];
+    if (!r) return;
+    dot.style('display', null).attr('cx', x(r.d)).attr('cy', y(r.v));
+    const txt = g === 'sofr' ? `SOFR ${r.v.toFixed(2)}% · ceiling ${r.c.toFixed(2)}%` : cfg.tip(r.v);
+    const span = document.createElement('span'); span.textContent = fmtDate(r.d);
+    tip.replaceChildren(document.createTextNode(txt + ' '), span);
+    tip.hidden = false;
+    tip.style.left = Math.min(Math.max(0, x(r.d) * scale - tip.offsetWidth / 2), el.clientWidth - tip.offsetWidth) + 'px';
+    tip.style.top = '-6px';
+  };
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b)
+    .style('fill', 'transparent').on('pointermove', show).on('pointerdown', show)
+    .on('pointerleave', () => { tip.hidden = true; dot.style('display', 'none'); });
+}
+
+function render(data) {
+  const counts = { calm: 0, watch: 0, stress: 0 };
+  document.querySelectorAll('section[data-gauge]').forEach(sec => {
+    const g = sec.dataset.gauge, rows = data.series[g];
+    if (!rows || !rows.length) { sec.querySelector('.val').textContent = 'No data'; return; }
+    const L = latest(g, rows);
+    counts[L.level]++;
+    sec.querySelector('.val').textContent = GAUGES[g].fmt(L.value);
+    const pill = sec.querySelector('.pill');
+    pill.className = 'pill ' + L.level;
+    pill.textContent = L.level[0].toUpperCase() + L.level.slice(1);
+    sec.querySelector('.asof').textContent = fmtDate(parse(L.date));
+    sec.querySelector('.zones').textContent = GAUGES[g].zone;
+    drawChart(sec.querySelector('.chart'), g, rows);
+  });
+  const verdict = counts.stress >= 2 ? 'Several gauges are flashing together. Check your cash buffer and leverage.'
+    : (counts.watch + counts.stress) > 0 ? 'Some gauges are elevated, but not enough together to signal a crisis. Keep an eye on them.'
+    : 'Nothing is flashing: no action needed.';
+  const t = document.getElementById('takeaway');
+  t.replaceChildren();
+  [['stress', ' in stress, '], ['watch', ' on watch, '], ['calm', ' calm. ']].forEach(([k, s]) => {
+    const b = document.createElement('b'); b.textContent = counts[k]; t.append(b, s);
+  });
+  t.append(verdict);
+  document.getElementById('updated').textContent = 'Last updated ' + d3.utcFormat('%b %-d, %Y %H:%M UTC')(new Date(data.updated)) + '.';
+}
+
+fetch('data.json', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(data => {
+    render(data);
+    let w = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; render(data); } });
+  })
+  .catch(() => {
+    const t = document.getElementById('takeaway');
+    t.className = 'take err';
+    t.textContent = "Couldn't load the data. Try refreshing the page.";
+  });
+</script>
+</body>
+</html>
