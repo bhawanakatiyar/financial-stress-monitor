@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-N5HM44KB');</script>
+<!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>US Financial Stress Monitor: Live Fed Repo, SOFR, VIX and Credit Spread Gauges</title>
 <meta name="description" content="Is the US financial system under stress today? Six plain-English gauges (Fed repo borrowing, SOFR vs the Fed ceiling, discount window loans, high-yield spreads, VIX and the St. Louis Fed Financial Stress Index), updated every weekday from FRED.">
@@ -261,6 +268,10 @@
 </style>
 </head>
 <body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-N5HM44KB"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <main class="wrap">
   <h1>US Financial Stress Monitor</h1>
   <p class="byline">By <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank">@theta_vega_works</a> on Instagram</p>
@@ -344,7 +355,7 @@
     <h3>Do these gauges predict a market crash?</h3>
     <p>No. The zones are rules of thumb, not official cutoffs, and these gauges rarely give weeks of warning. Their value is keeping you from being overextended when several turn red at once. Repo borrowing and SOFR jump around month-end, quarter-end and year-end for calendar reasons. This site is for education only and is not investment advice.</p>
   </section>
-  <footer>Made by <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank">@theta_vega_works</a> on Instagram · Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a>; ICE BofA and CBOE series via FRED. For education only; not investment advice.</footer>
+  <footer>Made by <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank">@theta_vega_works</a> on Instagram · Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a>; ICE BofA and CBOE series via FRED. For education only; not investment advice. This site uses Google Analytics to count visits.</footer>
 </main>
 
 <script>
@@ -508,6 +519,21 @@ function render(data) {
   });
   t.append(verdict);
   document.getElementById('updated').textContent = 'Last updated ' + d3.utcFormat('%b %-d, %Y %H:%M UTC')(new Date(data.updated)) + '.';
+}
+
+// Analytics events for Google Tag Manager (custom event triggers: dial_click, instagram_click, faq_view).
+window.dataLayer = window.dataLayer || [];
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('a');
+  if (!a) return;
+  if (a.classList.contains('dial')) dataLayer.push({ event: 'dial_click', gauge: a.hash.slice(1) });
+  else if (a.href.includes('instagram.com')) dataLayer.push({ event: 'instagram_click', link_location: a.closest('footer') ? 'footer' : 'byline' });
+});
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting)) { dataLayer.push({ event: 'faq_view' }); io.disconnect(); }
+  });
+  io.observe(document.getElementById('faq'));
 }
 
 fetch('data.json', { cache: 'no-cache' })
