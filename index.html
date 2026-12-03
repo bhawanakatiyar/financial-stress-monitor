@@ -369,6 +369,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .legend i { display: inline-block; width: 16px; border-top: 2px solid; vertical-align: middle; margin-right: 5px; }
   .chart .reflabel, .chart .endlabel { fill: var(--muted); font-size: 10px; font-family: var(--sans); }
   .chart .endlabel { font-weight: 600; }
+  .dir { font-size: 12px; color: var(--muted); margin: 0 0 6px; padding: 5px 9px; background: var(--bg); border-radius: 6px; }
+  .dir b { color: var(--fg); font-weight: 600; }
   .chart .reflabel { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
   .chart.empty { min-height: 150px; border: 1px dashed var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center;
                  color: var(--muted); font-size: 13px; text-align: center; padding: 12px; }
@@ -420,6 +422,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="val">—</div>
         <p class="sub">Daily, $ billions · <span class="asof"></span> · FRED RPONTTLD</p>
         <p class="what">Cash banks borrow overnight from the Fed's Standing Repo Facility. Spikes at month-end and year-end are normal; heavy use mid-month isn't.</p>
+        <p class="dir down"><b><span aria-hidden="true">↓</span> Lower is better:</b> little or no borrowing from the Fed</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
       <section class="card" id="sofr" data-gauge="sofr">
@@ -427,6 +430,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="val">—</div>
         <p class="sub">SOFR minus top of Fed range, basis points · <span class="asof"></span> · FRED SOFR, DFEDTARU</p>
         <p class="what">What banks pay each other for overnight cash. Sitting at or above the Fed's ceiling means cash is getting scarce.</p>
+        <p class="dir down"><b><span aria-hidden="true">↓</span> Lower is better:</b> SOFR (solid line) well below the dashed Fed ceiling</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
       <section class="card" id="dw" data-gauge="dw">
@@ -434,6 +438,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="val">—</div>
         <p class="sub">Weekly, $ billions · <span class="asof"></span> · FRED WLCFLPCL</p>
         <p class="what">The Fed's emergency lending to banks. It hit a record of about $153B in the March 2023 bank crisis.</p>
+        <p class="dir down"><b><span aria-hidden="true">↓</span> Lower is better:</b> banks not needing emergency loans</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
       <section class="card" id="stress" data-gauge="stress">
@@ -441,6 +446,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="val">—</div>
         <p class="sub">Weekly · <span class="asof"></span> · FRED STLFSI4</p>
         <p class="what">One number blending 18 market signals. Zero is average stress; below zero is calmer than average.</p>
+        <p class="dir down"><b><span aria-hidden="true">↓</span> Lower is better:</b> below 0 is calmer than average</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
     </div>
@@ -455,6 +461,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="val">—</div><p class="desc"></p>
         <p class="sub">Daily close · <span class="asof"></span> · FRED VIXCLS</p>
         <p class="what">You want it to fall after a spike and stay low, not hit an exact number. The direction matters more than the level.</p>
+        <p class="dir down"><b><span aria-hidden="true">↓</span> Lower is better:</b> and you want it falling back below its dashed 20-day average</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
       <section class="card" id="breadth" data-signal="breadth">
@@ -462,6 +469,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="val">—</div><p class="desc"></p>
         <p class="sub">Big tech vs the rest, 1-month return · <span class="asof"></span> · FRED SP500, NASDAQ100, DJCA</p>
         <p class="what">Are most stocks rising with the market, or just a few big tech names? Checks whether the rest of the economy (Dow Jones Composite: industrials, transports, utilities) keeps up with the S&amp;P 500, and whether the S&amp;P 500 keeps up with big tech (Nasdaq-100). A stand-in for comparing the equal-weight S&amp;P (RSP) and small caps (IWM) with the S&amp;P 500.</p>
+        <p class="dir up"><b><span aria-hidden="true">↑</span> Higher is better:</b> for the Dow and S&amp;P lines: you want them keeping pace with or beating the Nasdaq-100</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
       <section class="card" id="trend" data-signal="trend">
@@ -469,6 +477,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="val">—</div><p class="desc"></p>
         <p class="sub">% above or below the long-term trend line · <span class="asof"></span> · FRED SP500</p>
         <p class="what">The long-term trend line. Above it is good; within about 1% counts as "on the edge."</p>
+        <p class="dir up"><b><span aria-hidden="true">↑</span> Higher is better:</b> the S&amp;P line above the dashed 200-day line</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
       <section class="card" id="junk" data-signal="junk">
@@ -476,6 +485,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="val">—</div><p class="desc"></p>
         <p class="sub">High-yield spread, % over Treasuries · <span class="asof"></span> · FRED BAMLH0A0HYM2</p>
         <p class="what">When junk bonds (HYG) recover and credit spreads narrow, the rally is confirmed. When they drop and spreads widen, that's an early warning of stress.</p>
+        <p class="dir down"><b><span aria-hidden="true">↓</span> Lower is better:</b> a falling spread confirms the rally; a rising one is an early warning</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
       <section class="card" id="levels" data-signal="levels">
@@ -483,6 +493,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="val">—</div><p class="desc"></p>
         <p class="sub">S&amp;P 500, past 6 months · <span class="asof"></span> · FRED SP500</p>
         <p class="what" id="levels-what">The floor is the recent low the market must hold; the breakout line is where the rally would be confirmed.</p>
+        <p class="dir up"><b><span aria-hidden="true">↑</span> Higher is better:</b> above the green breakout line; below the red floor is a warning</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
     </div>
