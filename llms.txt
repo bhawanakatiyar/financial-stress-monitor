@@ -24,4 +24,4 @@ LFSI4): Calm < 0, Watch 0–1, Stress > 1
 ## Data
 
 - [Live dashboard](https://forge7.ai/): today's readings appear as plain text in the "What is the US financial stress level today?" answer
-- [data.json](https://forge7.ai/data.json): past year of every series as JSON (spx rows are [date, close, 200-day average]; etf holds SPY/RSP/IWM/HYG when connected), {"updated": ISO time, "series": {gauge: [[date, value], ...]}}; the "sofr" rows are [date, SOFR %, Fed ceiling %]
+- [data.json](https://forge7.ai/data.json): past year of every series as JSON (spx rows are [date, close, 200-day average]; breadth holds RSP and IWM 1-month gaps vs SPY in percentage points plus 6-month performance indexed to 100; hyg holds HYG's % vs its 50-day average), {"updated": ISO time, "series": {gauge: [[date, value], ...]}}; the "sofr" rows are [date, SOFR %, Fed ceiling %]

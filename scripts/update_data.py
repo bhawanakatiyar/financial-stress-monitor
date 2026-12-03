@@ -70,23 +70,41 @@ def fetch(series_id, start):
     return rows
 
 
-def fetch_etfs(start, previous):
-    """Adjusted closes from Tiingo. Keeps yesterday's copy if the key is missing or the call fails."""
+def fetch_etfs(start):
+    """Adjusted closes from Tiingo, or None if the key is missing or the call fails.
+    These raw prices stay in memory only: derive_etfs() turns them into the published numbers."""
     key = os.environ.get("TIINGO_API_KEY", "").strip()
     if not key:
         print("TIINGO_API_KEY not set: breadth and HYG stay as before", file=sys.stderr)
-        return previous
+        return None
     out = {}
     try:
         for t in ETFS:
             rows = json.loads(get(TIINGO.format(t=t, start=start.isoformat()), {"Authorization": f"Token {key}"}))
-            out[t] = [[r["date"][:10], round(r["adjClose"], 4)] for r in rows if r.get("adjClose") is not None]
-            if not out[t]:
-                raise ValueError(f"{t}: no rows")
+            out[t] = [(r["date"][:10], r["adjClose"]) for r in rows if r.get("adjClose") is not None]
+            if len(out[t]) < 60:
+                raise ValueError(f"{t}: only {len(out[t])} rows")
         return out
     except Exception as e:
-        print(f"Tiingo failed, keeping previous ETF data: {e}", file=sys.stderr)
-        return previous
+        print(f"Tiingo failed, keeping previous breadth and HYG: {e}", file=sys.stderr)
+        return None
+
+
+def derive_etfs(raw):
+    """Publish only derived figures, never raw prices (data-licence friendly):
+    breadth = 1-month return gap of RSP and IWM vs SPY, plus 6-month performance indexed to 100;
+    hyg = % above or below its 50-day average."""
+    ret = {t: (raw[t][-1][1] / raw[t][-22][1] - 1) * 100 for t in ("SPY", "RSP", "IWM")}
+    idx = {}
+    for t in ("SPY", "RSP", "IWM"):
+        rows = raw[t][-126:]
+        base = rows[0][1]
+        idx[t] = [[d, round(v / base * 100, 2)] for d, v in rows]
+    h = [v for _, v in raw["HYG"]]
+    return {
+        "breadth": {"date": raw["SPY"][-1][0], "lag": {t: round(ret[t] - ret["SPY"], 2) for t in ("RSP", "IWM")}, "idx": idx},
+        "hyg": {"date": raw["HYG"][-1][0], "vs50": round((h[-1] / (sum(h[-50:]) / 50) - 1) * 100, 2)},
+    }
 
 
 def sma(values, n):
@@ -123,14 +141,14 @@ def main():
     ma = sma([v for _, v in spx], 200)
     series["spx"] = [[d, round(v, 2), round(m, 2) if m else None] for (d, v), m in zip(spx, ma) if d >= daily_start.isoformat()]
 
-    etf = fetch_etfs(daily_start - timedelta(days=100), previous.get("series", {}).get("etf"))
-    if etf:
-        series["etf"] = etf
+    raw = fetch_etfs(daily_start - timedelta(days=100))
+    derived = derive_etfs(raw) if raw else {k: previous.get("series", {}).get(k) for k in ("breadth", "hyg")}
+    series.update({k: v for k, v in derived.items() if v})
 
     payload = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "series": series}
     OUT.write_text(json.dumps(payload, separators=(",", ":")))
     update_page(series, json.loads(LEVELS.read_text()), datetime.now(timezone.utc).date())
-    print("Wrote", OUT, {k: (len(v), v[-1][0]) if isinstance(v, list) else sorted(v) for k, v in series.items()})
+    print("Wrote", OUT, {k: (len(v), v[-1][0]) if isinstance(v, list) else v["date"] for k, v in series.items()})
 
 
 # ---------------- market signal rules (mirror of MARKET in index.html) ----------------
@@ -148,14 +166,13 @@ def vix_signal(rows):
     return lvl, f"{v:.2f}, {desc.lower()} (20-day average {avg:.1f})", rows[-1][0]
 
 
-def breadth_signal(etf):
-    if not etf or not all(etf.get(t) for t in ("SPY", "RSP", "IWM")):
+def breadth_signal(b):
+    if not b:
         return None
-    ret = {t: (etf[t][-1][1] / etf[t][-22][1] - 1) * 100 for t in ("SPY", "RSP", "IWM")}
-    lag = {t: ret[t] - ret["SPY"] for t in ("RSP", "IWM")}
+    lag = b["lag"]
     keep = sum(1 for t in lag if lag[t] >= -1)
     lvl, desc = {2: ("calm", "broad"), 1: ("watch", "mixed"), 0: ("stress", "narrow")}[keep]
-    return lvl, f"{desc}: over 1 month RSP {lag['RSP']:+.1f} pts and IWM {lag['IWM']:+.1f} pts vs the S&P 500", etf["SPY"][-1][0]
+    return lvl, f"{desc}: over 1 month RSP {lag['RSP']:+.1f} pts and IWM {lag['IWM']:+.1f} pts vs the S&P 500", b["date"]
 
 
 def trend_signal(rows):
@@ -165,7 +182,7 @@ def trend_signal(rows):
     return lvl, f"{c:,.0f}, {pct:+.1f}% vs its 200-day average of {m:,.0f} ({desc})", d
 
 
-def junk_signal(rows, etf):
+def junk_signal(rows, hyg):
     v, chg = rows[-1][1], rows[-1][1] - rows[-21][1]
     if v > 5.5 or chg >= 0.5:
         lvl, desc = "stress", "early warning: spreads widening"
@@ -174,9 +191,8 @@ def junk_signal(rows, etf):
     else:
         lvl, desc = "calm", "recovering, confirming the rally" if chg < 0 else "steady"
     txt = f"high-yield spread {v:.2f}% ({chg:+.2f} pts over 20 days), {desc}"
-    if etf and etf.get("HYG") and len(etf["HYG"]) >= 50:
-        h = [p for _, p in etf["HYG"]]
-        txt += f"; HYG {(h[-1] / (sum(h[-50:]) / 50) - 1) * 100:+.1f}% vs its 50-day average"
+    if hyg:
+        txt += f"; HYG {hyg['vs50']:+.1f}% vs its 50-day average"
     return lvl, txt, rows[-1][0]
 
 
@@ -218,9 +234,8 @@ def update_page(series, lv, today):
         sys_counts[lvl] += 1
         sys_parts.append(f"{NAMES[g]} {FMT[g](v)} ({lvl}, {nice_date(r[0])})")
 
-    etf = series.get("etf")
-    signals = [("Fear gauge (VIX)", vix_signal(series["vix"])), ("Breadth", breadth_signal(etf)),
-               ("S&P 500 vs 200-day average", trend_signal(series["spx"])), ("Junk bonds", junk_signal(series["hy"], etf)),
+    signals = [("Fear gauge (VIX)", vix_signal(series["vix"])), ("Breadth", breadth_signal(series.get("breadth"))),
+               ("S&P 500 vs 200-day average", trend_signal(series["spx"])), ("Junk bonds", junk_signal(series["hy"], series.get("hyg"))),
                ("Floor and ceiling", levels_signal(series["spx"], lv))]
     mk_counts = {"calm": 0, "watch": 0, "stress": 0}
     mk_parts = []

@@ -754,18 +754,17 @@ function marketSignals(s, lv) {
   }
 
   { // 2. Breadth: RSP and IWM vs SPY over 1 month (21 trading days)
-    const e = s.etf;
-    if (!e || !e.SPY || !e.RSP || !e.IWM) {
+    const b = s.breadth;  // derived only: { date, lag: {RSP, IWM} (pts vs SPY over 1 month), idx: {SPY, RSP, IWM} indexed to 100 }
+    if (!b) {
       out.breadth = { level: null, value: '—', desc: 'Not connected yet', name: 'Breadth',
         detail: 'Needs daily ETF prices (RSP, IWM, SPY); turns on once the data source is added.',
         zone: 'Calm: RSP and IWM both keep up with the S&P 500 · Watch: one lags · Stress: both lag (by more than 1 pt over a month)', chart: null };
     } else {
-      const ret = t => (e[t].at(-1)[1] / e[t].at(-22)[1] - 1) * 100;
-      const lag = { RSP: ret('RSP') - ret('SPY'), IWM: ret('IWM') - ret('SPY') };
+      const lag = b.lag;
       const keep = (lag.RSP >= -1) + (lag.IWM >= -1);
       const [lvl, word, desc] = [['stress', 'Narrow', 'Led by a few big names'], ['watch', 'Mixed', 'Only part of the market is keeping up'], ['calm', 'Broad', 'Most stocks are joining in']][keep];
-      const idx = t => { const rows = lastN(e[t], 126), b = rows[0][1]; return rows.map(r => ({ d: parse(r[0]), v: r[1] / b * 100 })); };
-      out.breadth = { level: lvl, date: e.SPY.at(-1)[0], value: word, desc, name: 'Breadth',
+      const idx = t => pts(b.idx[t]);
+      out.breadth = { level: lvl, date: b.date, value: word, desc, name: 'Breadth',
         detail: `Past month vs S&P 500: RSP ${signed(lag.RSP, 1, ' pts')}, IWM ${signed(lag.IWM, 1, ' pts')}`,
         zone: 'Calm: RSP and IWM both keep up with the S&P 500 · Watch: one lags · Stress: both lag (by more than 1 pt over a month)',
         chart: el => lineChart(el, { aria: 'S&P 500, equal-weight S&P and small caps, indexed to 100 six months ago', endLabels: true,
@@ -795,8 +794,7 @@ function marketSignals(s, lv) {
     else if (v >= 4 || chg >= 0.25) [lvl, desc] = ['watch', 'Softening'];
     else [lvl, desc] = ['calm', chg < 0 ? 'Recovering: confirms the rally' : 'Steady'];
     let detail = `Spread ${signed(chg, 2, ' pts')} over 20 trading days`;
-    const h = s.etf && s.etf.HYG;
-    if (h && h.length >= 50) { const p = h.map(r => r[1]); detail += ` · HYG ${signed((p.at(-1) / mean(p.slice(-50)) - 1) * 100, 1, '%')} vs 50-day avg`; }
+    if (s.hyg) detail += ` · HYG ${signed(s.hyg.vs50, 1, '%')} vs 50-day avg`;
     out.junk = { level: lvl, date: s.hy.at(-1)[0], value: v.toFixed(2) + '%', desc, name: 'Junk bonds', detail,
       zone: 'Calm: spread under 4% and not widening · Watch: above 4% or up 0.25 pts in 20 days · Stress: above 5.5% or up 0.5 pts',
       chart: el => lineChart(el, { aria: 'High-yield credit spread over the past year (lower is better)',
