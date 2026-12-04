@@ -2,10 +2,13 @@ name: Update FRED data
 
 on:
   schedule:
-    # Twice a day, every day: about 5:07am and 4:07pm New York time, so the site is fresh before 6am and 5pm ET.
+    # Four times a day, every day: about 5:07am, 10:07am, 1:07pm and 4:07pm New York time
+    # (fresh before 6am and 5pm ET, plus daytime runs that pick up FRED's morning releases).
     # GitHub cron is UTC-only, so both daylight-saving offsets are listed; the "Check New York time" step
     # lets only the matching one through. (GitHub can start scheduled runs late; the hour of slack covers that.)
     - cron: "7 9,10 * * *"   # 5:07am EDT / 5:07am EST
+    - cron: "7 14,15 * * *"  # 10:07am EDT / 10:07am EST
+    - cron: "7 17,18 * * *"  # 1:07pm EDT / 1:07pm EST
     - cron: "7 20,21 * * *"  # 4:07pm EDT / 4:07pm EST
   workflow_dispatch: {}
 
@@ -21,7 +24,7 @@ jobs:
         run: |
           hour=$(TZ=America/New_York date +%H)
           echo "New York time: $(TZ=America/New_York date '+%Y-%m-%d %H:%M %Z')"
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "$hour" = "05" ] || [ "$hour" = "16" ]; then
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$hour" = "05" ] || [ "$hour" = "10" ] || [ "$hour" = "13" ] || [ "$hour" = "16" ]; then
             echo "go=true" >> "$GITHUB_OUTPUT"
           else
             echo "Not the scheduled New York hour (other daylight-saving slot); skipping."
