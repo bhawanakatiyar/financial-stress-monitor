@@ -961,7 +961,10 @@ function render(data, lv) {
   } else {
     live.append('Everything is calm right now. Follow so you hear the moment that changes.');
   }
-  document.getElementById('updated').textContent = 'Last updated ' + d3.utcFormat('%b %-d, %Y %H:%M UTC')(new Date(data.updated)) + '.';
+  document.getElementById('updated').textContent = 'Last updated ' + new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric',
+    hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+  }).format(new Date(data.updated)).replace(' at ', ', ') + '.';
 }
 
 // Analytics events: sent to GA4 (G-LRLVHK2M1Z) and pushed to the GTM dataLayer as custom events
