@@ -2,8 +2,11 @@ name: Update FRED data
 
 on:
   schedule:
-    # Weekdays at 13:17 UTC (5:17am Pacific), after FRED posts the prior day's data.
-    - cron: "17 13 * * 1-5"
+    # Twice a day, every day: about 5:07am and 4:07pm New York time, so the site is fresh before 6am and 5pm ET.
+    # GitHub cron is UTC-only, so both daylight-saving offsets are listed; the "Check New York time" step
+    # lets only the matching one through. (GitHub can start scheduled runs late; the hour of slack covers that.)
+    - cron: "7 9,10 * * *"   # 5:07am EDT / 5:07am EST
+    - cron: "7 20,21 * * *"  # 4:07pm EDT / 4:07pm EST
   workflow_dispatch: {}
 
 permissions:
@@ -13,13 +16,28 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
+      - name: Check New York time
+        id: when
+        run: |
+          hour=$(TZ=America/New_York date +%H)
+          echo "New York time: $(TZ=America/New_York date '+%Y-%m-%d %H:%M %Z')"
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$hour" = "05" ] || [ "$hour" = "16" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Not the scheduled New York hour (other daylight-saving slot); skipping."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/checkout@v4
+        if: steps.when.outputs.go == 'true'
       - uses: actions/setup-python@v5
+        if: steps.when.outputs.go == 'true'
         with:
           python-version: "3.12"
       - name: Fetch latest series
+        if: steps.when.outputs.go == 'true'
         run: python scripts/update_data.py
       - name: Commit if changed
+        if: steps.when.outputs.go == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
@@ -27,6 +45,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes."
           else
-            git commit -m "Update FRED data $(date -u +%Y-%m-%d)"
+            git commit -m "Update FRED data $(TZ=America/New_York date '+%Y-%m-%d %H:%M %Z')"
             git push
           fi

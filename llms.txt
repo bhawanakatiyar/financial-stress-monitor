@@ -1,6 +1,6 @@
 # US Financial Stress Monitor
 
-> A free one-page dashboard at https://forge7.ai/ tracking US financial stress in two parts, four financial system gauges and five market signals to watch, each marked Calm, Watch or Stress. Updated every weekday (about 13:17 UTC) from FRED, Federal Reserve Bank of St. Louis. Made by Theta Vega Works (https://www.instagram.com/theta_vega_works/). For education only; not investment advice.
+> A free one-page dashboard at https://forge7.ai/ tracking US financial stress in two parts, four financial system gauges and five market signals to watch, each marked Calm, Watch or Stress. Updated twice a day, every day (about 5 am and 4 pm US Eastern time) from FRED, Federal Reserve Bank of St. Louis. Made by Theta Vega Works (https://www.instagram.com/theta_vega_works/). For education only; not investment advice.
 
 Alerts: follow Theta Vega Works on Instagram (https://www.instagram.com/theta_vega_works/) to get alerted when these gauges move into Watch or Stress.
 
