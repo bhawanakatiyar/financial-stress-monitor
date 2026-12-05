@@ -134,7 +134,7 @@ def vix_signal(rows):
         lvl, desc = "calm", "Low and settling"
     else:
         lvl, desc = "watch", "Low but rising" if rising else "Falling after a spike"
-    return lvl, f"{v:.2f}, {desc.lower()} (20-day average {avg:.1f})", rows[-1][0]
+    return lvl, f"{v:.2f} at the last close, {desc.lower()} (20-day average {avg:.1f})", rows[-1][0]
 
 
 def breadth_signal(b):
