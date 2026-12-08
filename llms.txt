@@ -4,7 +4,9 @@
 
 Alerts: follow Theta Vega Works on Instagram (https://www.instagram.com/theta_vega_works/) to get alerted when these gauges move into Watch or Stress.
 
-Rule of thumb: one gauge alone is noise; two or## Financial system health
+Rule of thumb: one gauge alone is noise; two or more moving together is the signal.
+
+## Financial system health
 
 - Fed repo borrowing, Standing Repo Facility ($ billions, FRED RPONTTLD): Calm < 5, Watch 5–50, Stress > 50
 - SOFR minus top of Fed target range (basis points, FRED SOFR and DFEDTARU): Calm < −10, Watch −10 to 0, Stress > 0
@@ -19,7 +21,9 @@ Rule of thumb: one gauge alone is noise; two or## Financial system health
 4. Junk bonds (the ICE BofA high-yield spread, FRED BAMLH0A0HYM2, which HYG tracks): recovering confirms a rally; dropping is an early warning. Calm under 4% and not widening; Watch above 4% or +0.25 pts in 20 days; Stress above 5.5% or +0.5 pts.
 5. Floor and ceiling: S&P 500 vs hand-set floor and breakout levels (https://forge7.ai/levels.json). Calm above the breakout, Watch in between, Stress below the floor.
 
-LFSI4): Calm < 0, Watch 0–1, Stress > 1
+## Content
+
+The page's Content section lists short Instagram reels by Theta Vega Works (https://www.instagram.com/theta_vega_works/reels/), each with a title and one-line description: daily market updates and bottom-watch checks, how to spot a market bottom (VIX, capitulation, 200-day average, credit spreads), stock fundamentals, Nvidia and AI, options, crypto, and retirement and tax topics. Source list: https://forge7.ai/reels.json
 
 ## Data
 

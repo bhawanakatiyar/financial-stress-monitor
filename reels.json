@@ -1,0 +1,364 @@
+{
+ "_how_to_edit": "Reels for the Content section. Newest first. Add a reel by copying an entry and changing it; 'topic' must be one of the keys in 'topics'. On GitHub: open this file, click the pencil, Commit changes. The site rebuilds within a few minutes.",
+ "topics": {
+  "market": "Market updates",
+  "stocks": "Stock research",
+  "ai": "Nvidia & AI",
+  "options": "Options & trading",
+  "crypto": "Crypto",
+  "money": "Money & tax",
+  "life": "Life"
+ },
+ "reels": [
+  {
+   "date": "2026-12-07",
+   "url": "https://www.instagram.com/reel/DgqhlN8h1AI/",
+   "topic": "market",
+   "title": "The AI selloff starts to spread (Dec 7)",
+   "description": "The S&P 500 fell 1% to 7,223, and this time the average stock fell too. My 5 signals weaken to 1 good, 3 on the edge, 1 bad, but the 6,910 floor still holds."
+  },
+  {
+   "date": "2026-12-07",
+   "url": "https://www.instagram.com/reel/DgqElZzvMYW/",
+   "topic": "money",
+   "title": "The three-fund portfolio",
+   "description": "A simple portfolio that lets you sleep at night and beats most managed funds over the long run."
+  },
+  {
+   "date": "2026-12-06",
+   "url": "https://www.instagram.com/reel/Dgn99uFoHDN/",
+   "topic": "crypto",
+   "title": "Why quantum computing threatens Bitcoin",
+   "description": "What Bitcoin is, how your private key protects your coins, why a big enough quantum computer could break it, and the upgrade that would fix it."
+  },
+  {
+   "date": "2026-12-04",
+   "url": "https://www.instagram.com/reel/DgjH9PjPBU6/",
+   "topic": "market",
+   "title": "Below the 200-day: an AI selloff, not a panic (Dec 4)",
+   "description": "Nvidia fell almost 8% and chip stocks 6%, but the average stock barely moved. We're back in the 7,000 to 7,380 chop, and the financial system is still calm."
+  },
+  {
+   "date": "2026-12-04",
+   "url": "https://www.instagram.com/reel/DgiLz_PvdVB/",
+   "topic": "market",
+   "title": "The S&P is down, but most stocks are up (Dec 4)",
+   "description": "A weak jobs report and an AI selloff after reports that OpenAI is missing revenue targets. The average stock rose 0.7%: a rotation, not a panic."
+  },
+  {
+   "date": "2026-12-03",
+   "url": "https://www.instagram.com/reel/DggR3myvPz_/",
+   "topic": "market",
+   "title": "Why retail investors get left holding the bag",
+   "description": "In 2007 the financial system flashed red months before stocks fell. The same stress signals are public, and you can watch them free on this site."
+  },
+  {
+   "date": "2026-12-03",
+   "url": "https://www.instagram.com/reel/DgfloOWPnpn/",
+   "topic": "ai",
+   "title": "Senator Kennedy questions Jensen Huang at the Dec 3 hearing",
+   "description": "A clip from the hearing where Senator Kennedy asks whether Jensen Huang gave Alice Huang unsupervised access to his computer and phone."
+  },
+  {
+   "date": "2026-12-02",
+   "url": "https://www.instagram.com/reel/DgdlfrhPLR3/",
+   "topic": "market",
+   "title": "Day 2 above the breakout line (Dec 2)",
+   "description": "The S&P 500 closed at 7,401 while tech fell and the average stock rose. A rally doesn't need tech to lead every day; this is what broadening looks like."
+  },
+  {
+   "date": "2026-12-02",
+   "url": "https://www.instagram.com/reel/DgdcbowvSXE/",
+   "topic": "stocks",
+   "title": "3 stocks every analyst rates a buy",
+   "description": "Monolithic Power, Targa Resources and Flex: what each one does, why analysts like it and how far it sits from its high."
+  },
+  {
+   "date": "2026-12-02",
+   "url": "https://www.instagram.com/reel/Dgcswu5PdGd/",
+   "topic": "stocks",
+   "title": "Wall Street's big analyst calls (Dec 2)",
+   "description": "Upgrades for Amgen, Phillips 66, Newell Brands, Cemex and Vestis, a downgrade for Target, and Citi staying bullish on Nvidia."
+  },
+  {
+   "date": "2026-12-01",
+   "url": "https://www.instagram.com/reel/DgbIQgcPJmv/",
+   "topic": "market",
+   "title": "Feel like you missed the rally? You probably haven't",
+   "description": "Since 1950 the S&P 500 has dropped 10% or more 26 times. What history says about corrections versus bear markets, and where today's levels sit."
+  },
+  {
+   "date": "2026-11-30",
+   "url": "https://www.instagram.com/reel/DgYlJu6Psai/",
+   "topic": "crypto",
+   "title": "Sam Bankman-Fried's kimchi premium trade",
+   "description": "How a Bitcoin price gap between the US and South Korea gave SBF his start, and why the trade only lasted weeks."
+  },
+  {
+   "date": "2026-11-30",
+   "url": "https://www.instagram.com/reel/DgYjr0svoIG/",
+   "topic": "market",
+   "title": "Breakout, chop or retest? Three paths for the S&P 500 (Nov 30)",
+   "description": "The S&P touched the 7,380 line and got pushed back. What each path looks like, and why the jobs report and the Fed will decide it."
+  },
+  {
+   "date": "2026-11-30",
+   "url": "https://www.instagram.com/reel/DgYPcRrSe76/",
+   "topic": "stocks",
+   "title": "Fundamentals, part 2: companies that aren't profitable yet",
+   "description": "Five checks to tell a future winner from a money pit, with Cloudflare, Snowflake, Rivian and Lucid as examples."
+  },
+  {
+   "date": "2026-11-30",
+   "url": "https://www.instagram.com/reel/DgXnTccvA3a/",
+   "topic": "ai",
+   "title": "Is the AI boom worth the money?",
+   "description": "Two questions decide it: is there enough capital to build it, and will it earn enough to pay it back? J.P. Morgan's answer."
+  },
+  {
+   "date": "2026-11-28",
+   "url": "https://www.instagram.com/reel/DgTtb7kuiHE/",
+   "topic": "stocks",
+   "title": "Micron has great fundamentals, so why is it down 48%?",
+   "description": "Why the P/E works backwards for memory makers, and what happened the last time Micron looked this cheap."
+  },
+  {
+   "date": "2026-11-28",
+   "url": "https://www.instagram.com/reel/DgTb_jQvVj5/",
+   "topic": "stocks",
+   "title": "Fundamentals, part 1: four numbers to check",
+   "description": "How Microsoft, Visa, Intel and Ford score, and why a high P/E isn't always bad and a low one isn't always a bargain."
+  },
+  {
+   "date": "2026-11-27",
+   "url": "https://www.instagram.com/reel/DgQkgLjTIqy/",
+   "topic": "market",
+   "title": "Best week since April 2025: is the bottom in? (Nov 27)",
+   "description": "The S&P 500 is up almost 6% from its low. My 5 signals: 3 good, 2 on the edge, and why I'm buying before it's confirmed."
+  },
+  {
+   "date": "2026-11-26",
+   "url": "https://www.instagram.com/reel/DgNkBGPPqaG/",
+   "topic": "market",
+   "title": "What I'm buying and why now: my nibbling strategy",
+   "description": "The bottom isn't confirmed, so I'm putting a small part of my cash into diversified ETFs and keeping the rest ready."
+  },
+  {
+   "date": "2026-11-25",
+   "url": "https://www.instagram.com/reel/DgLqa-GS_qB/",
+   "topic": "market",
+   "title": "Down 3%, then almost all of it came back (Nov 25)",
+   "description": "A wild day before Thanksgiving. My 5 signals: 1 good, 1 on the edge, 3 bad, and the 7,350 to 7,380 zone to watch."
+  },
+  {
+   "date": "2026-11-24",
+   "url": "https://www.instagram.com/reel/DgI9hcyv5HT/",
+   "topic": "market",
+   "title": "Why did the market pull back again? (Nov 24)",
+   "description": "Running my bottom checklist: 1 signal good, 2 on the edge, 2 bad."
+  },
+  {
+   "date": "2026-11-24",
+   "url": "https://www.instagram.com/reel/DgI40VOvQw3/",
+   "topic": "options",
+   "title": "How to set a conditional order on Schwab",
+   "description": "Step by step: set up an order that buys automatically when a condition you choose is met."
+  },
+  {
+   "date": "2026-11-24",
+   "url": "https://www.instagram.com/reel/DgIruXRv4sU/",
+   "topic": "options",
+   "title": "How to buy fear: an automatic order when the VIX tops 40",
+   "description": "Be greedy when others are fearful, set up in advance: a Fidelity conditional order that buys SPY if the VIX goes above 40."
+  },
+  {
+   "date": "2026-11-24",
+   "url": "https://www.instagram.com/reel/DgIPjGnPwJG/",
+   "topic": "stocks",
+   "title": "Why I'm buying cybersecurity stocks",
+   "description": "The next wars will be fought online. The three I'm buying: CrowdStrike, Palo Alto Networks and Cloudflare."
+  },
+  {
+   "date": "2026-11-23",
+   "url": "https://www.instagram.com/reel/DgG_L_IvL0N/",
+   "topic": "market",
+   "title": "Bottom watch: a fear spike, then a fast drop (Nov 23)",
+   "description": "That's what bottoms usually look like, but one great day isn't proof. What I need to see this week."
+  },
+  {
+   "date": "2026-11-22",
+   "url": "https://www.instagram.com/reel/DgDbxlRv117/",
+   "topic": "stocks",
+   "title": "Buying a little, even if it falls further (Nov 22)",
+   "description": "Why I'm buying companies with great fundamentals now, ready to ride it down and back up."
+  },
+  {
+   "date": "2026-11-20",
+   "url": "https://www.instagram.com/reel/Df-pAvDvVak/",
+   "topic": "market",
+   "title": "A correction, and gold is falling too (Nov 20)",
+   "description": "When even gold falls, people are selling whatever they can. That usually happens late in a selloff, but fear is still rising."
+  },
+  {
+   "date": "2026-11-19",
+   "url": "https://www.instagram.com/reel/Df8HyIyv08J/",
+   "topic": "market",
+   "title": "The fear finally showed up: VIX near 29 (Nov 19)",
+   "description": "The Nasdaq swung from +2% to −2.2% after Anthropic's IPO. Bottoms need a fear spike; now watch it fade."
+  },
+  {
+   "date": "2026-11-19",
+   "url": "https://www.instagram.com/reel/Df73HAqvt6e/",
+   "topic": "market",
+   "title": "Why gold is down 34% from its record",
+   "description": "Three reasons: the Fed flipped to hiking, a strong dollar and forced selling. Why oversold isn't a bottom, and the date to watch."
+  },
+  {
+   "date": "2026-11-18",
+   "url": "https://www.instagram.com/reel/Df5jZlrPxWb/",
+   "topic": "market",
+   "title": "Below the 200-day, but fear went down (Nov 18)",
+   "description": "The Fed is the story, with a December hike nearly fully priced in. Plus why Nvidia flipped from +5% to −3% after a big quarter."
+  },
+  {
+   "date": "2026-11-17",
+   "url": "https://www.instagram.com/reel/Df3NghKP0Vy/",
+   "topic": "ai",
+   "title": "Shakeout or breakdown? Nvidia earnings night (Nov 17)",
+   "description": "The S&P broke 7,377 and closed on its 200-day. Then Nvidia beat and raised its outlook, and the board said Huang isn't coming back."
+  },
+  {
+   "date": "2026-11-16",
+   "url": "https://www.instagram.com/reel/Df0gyPyvQRs/",
+   "topic": "market",
+   "title": "The retest is here (Nov 16)",
+   "description": "The S&P closed just 5% above this month's low, and Nvidia's earnings decide whether the retest passes or fails."
+  },
+  {
+   "date": "2026-11-14",
+   "url": "https://www.instagram.com/reel/DfuiwoBvCsB/",
+   "topic": "ai",
+   "title": "Should Nvidia investors worry about shell-company revenue?",
+   "description": "A look at the questions about Nvidia revenue coming through shell companies, and what they mean for shareholders."
+  },
+  {
+   "date": "2026-11-12",
+   "url": "https://www.instagram.com/reel/DfqTd-KPch-/",
+   "topic": "ai",
+   "title": "Bottom watch, day 4: Nvidia's CEO resigns (Nov 12)",
+   "description": "The S&P fell only 0.35%, but 3 stocks fell for every 1 that rose and it slipped below 7,600."
+  },
+  {
+   "date": "2026-11-12",
+   "url": "https://www.instagram.com/reel/Dfo-zMKTCQK/",
+   "topic": "money",
+   "title": "Roth conversion: are you really a candidate?",
+   "description": "Your CPA may be telling you to do it, but most people don't gain much. Find out who actually benefits."
+  },
+  {
+   "date": "2026-11-11",
+   "url": "https://www.instagram.com/reel/DfoA4RZPHo8/",
+   "topic": "ai",
+   "title": "Buy, sell or hold Nvidia? What I'm doing",
+   "description": "My own plan for my NVDA shares. I own all the stocks mentioned in the video."
+  },
+  {
+   "date": "2026-11-11",
+   "url": "https://www.instagram.com/reel/DfnojE9vGHd/",
+   "topic": "market",
+   "title": "Bottom watch, day 3: back above 7,600 (Nov 11)",
+   "description": "Fear fell to 17.5, but the rally was mostly chip stocks, and one close isn't confirmation."
+  },
+  {
+   "date": "2026-11-10",
+   "url": "https://www.instagram.com/reel/DfleVXEPSc1/",
+   "topic": "market",
+   "title": "Does my bottom checklist work in a bear market?",
+   "description": "I backtested it on 2008 and 2022. Here's how it held up."
+  },
+  {
+   "date": "2026-11-10",
+   "url": "https://www.instagram.com/reel/Dfk9Ec_PDu_/",
+   "topic": "market",
+   "title": "Bottom watch, day 2: hot inflation, and the market shrugged (Nov 10)",
+   "description": "Fear stayed calm and selling stayed mostly in tech. It still needs a close above 7,600."
+  },
+  {
+   "date": "2026-11-09",
+   "url": "https://www.instagram.com/reel/DfjPdvZvjQO/",
+   "topic": "options",
+   "title": "Options done right, part 1: lower your risk",
+   "description": "Several ways to cut your risk when you trade options."
+  },
+  {
+   "date": "2026-11-09",
+   "url": "https://www.instagram.com/reel/DfiVO4MPXnK/",
+   "topic": "market",
+   "title": "Did the stock market just hit bottom? My five-point check",
+   "description": "Running the five signals I use to spot a market bottom."
+  },
+  {
+   "date": "2026-11-08",
+   "url": "https://www.instagram.com/reel/Dfe8fq7Pv-9/",
+   "topic": "market",
+   "title": "Spotting the bottom, part 3: credit spreads and the retest",
+   "description": "Use HYG as a stand-in for credit spreads, and wait for the market to hold above its low before trusting the bottom."
+  },
+  {
+   "date": "2026-11-06",
+   "url": "https://www.instagram.com/reel/DfbghygPeMO/",
+   "topic": "market",
+   "title": "How credit spreads help spot a bottom",
+   "description": "An explainer on using credit spreads as a bottom signal, from the three-part series."
+  },
+  {
+   "date": "2026-11-06",
+   "url": "https://www.instagram.com/reel/DfbV8u4PUxY/",
+   "topic": "market",
+   "title": "Spotting the bottom, part 2: capitulation and the 200-day average",
+   "description": "What capitulation looks like, and why the 200-day moving average matters."
+  },
+  {
+   "date": "2026-11-06",
+   "url": "https://www.instagram.com/reel/DfbIlOlvpjj/",
+   "topic": "market",
+   "title": "Spotting the bottom, part 1: the VIX",
+   "description": "How to use the VIX, the market's fear gauge, to spot a bottom and buy the dip."
+  },
+  {
+   "date": "2026-11-05",
+   "url": "https://www.instagram.com/reel/DfYM8IUPTxV/",
+   "topic": "market",
+   "title": "Is the VIX a reliable signal of market shifts?",
+   "description": "Whether the market's fear gauge can really tell you when the market is about to turn."
+  },
+  {
+   "date": "2026-10-31",
+   "url": "https://www.instagram.com/reel/DfLr6jdj9hO/",
+   "topic": "crypto",
+   "title": "The $6.3 billion Binance hack, explained",
+   "description": "How Binance's hot wallets were drained in about 20 minutes, who analysts link it to, and why frozen money isn't recovered money."
+  },
+  {
+   "date": "2026-10-31",
+   "url": "https://www.instagram.com/reel/DfK87aBD9lu/",
+   "topic": "stocks",
+   "title": "Google earnings takeaways",
+   "description": "Search usage is growing but earning less per search, YouTube subscriptions offset ad softness, and Cloud passes a $120B run rate."
+  },
+  {
+   "date": "2026-10-31",
+   "url": "https://www.instagram.com/reel/DfK0vxGjyVO/",
+   "topic": "life",
+   "title": "Spend your time on what money can't buy",
+   "description": "A Haruki Murakami quote on money and time."
+  },
+  {
+   "date": "2025-08-13",
+   "url": "https://www.instagram.com/reel/DNUiOikOD6k/",
+   "topic": "money",
+   "title": "Make money in TIPS? You could save big",
+   "description": "How gains on Treasury Inflation-Protected Securities can save you money."
+  }
+ ]
+}

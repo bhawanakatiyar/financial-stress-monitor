@@ -8,6 +8,10 @@ on:
     - cron: "7 5,10,13,16 * * *"
       timezone: "America/New_York"
   workflow_dispatch: {}
+  push:
+    # Rebuild the Content section as soon as reels.json is edited.
+    branches: [main]
+    paths: [reels.json]
 
 permissions:
   contents: write
@@ -22,6 +26,8 @@ jobs:
           python-version: "3.12"
       - name: Fetch latest series
         run: python scripts/update_data.py
+      - name: Build Content section from reels.json
+        run: python scripts/build_content.py
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
