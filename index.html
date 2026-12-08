@@ -20,7 +20,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <meta name="author" content="Theta Vega Works (@theta_vega_works)">
 <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 24a12 12 0 0 1 24 0' fill='none' stroke='%232f6bd8' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M16 24l6-9' stroke='%231f1e1b' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='24' r='3' fill='%231f1e1b'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="64x64" href="/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="US Financial Stress Monitor">
 <meta property="og:url" content="https://forge7.ai/">
@@ -1250,6 +1251,15 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .chart .reflabel { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
   .chart.empty { min-height: 150px; border: 1px dashed var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center;
                  color: var(--muted); font-size: 13px; text-align: center; padding: 12px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--fg); text-decoration: none; }
+  .brand img { display: block; height: 40px; width: auto; }
+  @media (prefers-color-scheme: dark) { .brand img { filter: invert(1); } }
+  .brand-t { display: flex; flex-direction: column; gap: 3px; }
+  .brand-n { font: 600 14px/1.2 var(--sans); letter-spacing: .24em; text-transform: uppercase; padding-bottom: 5px;
+             background: linear-gradient(#f2c500, #f2c500) left bottom / 100% 3px no-repeat; }
+  .brand-by { font-size: 12px; letter-spacing: .06em; color: var(--muted); }
+  .brand:hover .brand-by { color: var(--fg); }
+  .masthead { margin: 0 0 22px; }
 </style>
 </head>
 <body>
@@ -1258,6 +1268,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 <main class="wrap">
+  <header class="masthead"><a class="brand" href="/about" aria-label="Theta Vega Works by Forge7.ai, about us"><img src="/img/tvw-mark.png" alt="" width="61" height="40"><span class="brand-t"><span class="brand-n">Theta Vega Works</span><span class="brand-by">by Forge7.ai</span></span></a></header>
   <h1>US Financial Stress Monitor</h1>
   <p class="byline">By <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="byline">@theta_vega_works</a> on Instagram · follow for stress alerts · <a href="/about">About</a></p>
   <div class="take lights" id="takeaway"><!--SNAP:take--><div class="tl" role="group" aria-label="Financial system: Caution. 0 in stress, 1 on watch, 3 calm. Some gauges are elevated, but not enough together to signal a crisis."><div class="tl-box" aria-hidden="true"><span class="lamp red"><b>0</b></span><span class="lamp amber on"><b>1</b></span><span class="lamp green"><b>3</b></span></div><div class="tl-txt" aria-hidden="true"><p class="tl-h">Financial system</p><p class="tl-s amber">Caution</p><p class="tl-c">0 in stress, 1 on watch, 3 calm</p><p class="tl-v">Some gauges are elevated, but not enough together to signal a crisis.</p></div></div><div class="tl" role="group" aria-label="Market signals: Caution. 1 in stress, 4 on watch, 0 calm. Market signals are mixed; watch for them to line up."><div class="tl-box" aria-hidden="true"><span class="lamp red"><b>1</b></span><span class="lamp amber on"><b>4</b></span><span class="lamp green"><b>0</b></span></div><div class="tl-txt" aria-hidden="true"><p class="tl-h">Market signals</p><p class="tl-s amber">Caution</p><p class="tl-c">1 in stress, 4 on watch, 0 calm</p><p class="tl-v">Market signals are mixed; watch for them to line up.</p></div></div><!--/SNAP--></div>
