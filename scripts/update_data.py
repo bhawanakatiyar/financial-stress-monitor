@@ -255,7 +255,8 @@ def sync_faq_schema(page):
     faq = re.search(r'<section class="faq" id="faq">(.*?)</section>', page, re.S).group(1)
     text = lambda s: htmllib.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", s))).strip()
     pairs = [(text(q), text(a)) for q, a in re.findall(r"<h3>(.*?)</h3>\s*<p[^>]*>(.*?)</p>", faq, re.S)]
-    m = re.search(r'(<script type="application/ld\+json">\n)(.*?)(\n</script>)', page, re.S)
+    # The site-wide block is the one with "@graph" (the Content section has its own ItemList block).
+    m = next(m for m in re.finditer(r'(<script type="application/ld\+json">\n)(.*?)(\n</script>)', page, re.S) if '"@graph"' in m.group(2))
     ld = json.loads(m.group(2))
     for node in ld["@graph"]:
         if node["@type"] == "FAQPage":
