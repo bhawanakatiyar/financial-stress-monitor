@@ -184,8 +184,18 @@ def note(level):
     return f" ({level['note']})" if level.get("note") else ""
 
 
-def tally(counts):
-    return f"<b>{counts['stress']}</b> in stress, <b>{counts['watch']}</b> on watch, <b>{counts['calm']}</b> calm"
+TL = {"red": "Stress", "amber": "Caution", "green": "All clear"}
+
+
+def traffic_light(label, c, verdict):
+    """Same markup as trafficLight() in index.html: red = 2+ in stress, amber = anything off calm, green = all calm."""
+    light = "red" if c["stress"] >= 2 else "amber" if c["stress"] + c["watch"] else "green"
+    tally_txt = f"{c['stress']} in stress, {c['watch']} on watch, {c['calm']} calm"
+    lamp = lambda cls, k: f'<span class="lamp {cls}{" on" if light == cls else ""}"><b>{c[k]}</b></span>'
+    return (f'<div class="tl" role="group" aria-label="{label}: {TL[light]}. {tally_txt}. {verdict}">'
+            f'<div class="tl-box" aria-hidden="true">{lamp("red", "stress")}{lamp("amber", "watch")}{lamp("green", "calm")}</div>'
+            f'<div class="tl-txt" aria-hidden="true"><p class="tl-h">{label}</p><p class="tl-s {light}">{TL[light]}</p>'
+            f'<p class="tl-c">{tally_txt}</p><p class="tl-v">{verdict}</p></div></div>')
 
 
 def update_page(series, lv, today):
@@ -222,8 +232,7 @@ def update_page(series, lv, today):
 
     f, b = lv["floor"], lv["breakout"]
     snaps = {
-        "take": (f'<span class="tk">Financial system: {tally(sys_counts)}. {sys_verdict}</span> '
-                 f'<span class="tk">Market signals: {tally(mk_counts)}. {mk_verdict}</span>'),
+        "take": traffic_light("Financial system", sys_counts, sys_verdict) + traffic_light("Market signals", mk_counts, mk_verdict),
         "today": (f"As of {nice_date(today.isoformat())}: financial system health has {sys_counts['stress']} of 4 gauges in stress, "
                   f"{sys_counts['watch']} on watch and {sys_counts['calm']} calm. {sys_verdict} "
                   f"Market signals: {mk_counts['calm']} of {n_mk} calm, {mk_counts['watch']} on watch, {mk_counts['stress']} in stress. "
