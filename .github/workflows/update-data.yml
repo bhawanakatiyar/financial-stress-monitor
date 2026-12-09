@@ -2,10 +2,10 @@ name: Update FRED data
 
 on:
   schedule:
-    # Four times a day, every day, on the US Eastern clock (EST in winter, EDT in summer; GitHub handles the switch):
-    # 5:07am and 4:07pm keep the site fresh before 6am and 5pm, and 10:07am and 1:07pm pick up FRED's morning releases.
-    # GitHub can start scheduled runs a little late; the minutes of slack cover that.
-    - cron: "7 5,10,13,16 * * *"
+    # Every hour from 5:17am to 8:17pm on the US Eastern clock (EST/EDT handled by GitHub). FRED posts at irregular
+    # times and GitHub sometimes delays or drops scheduled runs, so checking hourly picks up new numbers within about
+    # an hour and makes any single missed run harmless. Runs only commit when FRED has new data (see below).
+    - cron: "17 5-20 * * *"
       timezone: "America/New_York"
   workflow_dispatch: {}
   push:
@@ -32,6 +32,17 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          # Only publish when a data series changed (not just the "updated" timestamp), or when the page itself
+          # changed for another reason (e.g. reels.json). Otherwise discard this run's timestamp-only edits.
+          if [ "${{ github.event_name }}" = "schedule" ] && python3 -c "
+          import json, subprocess, sys
+          old = json.loads(subprocess.run(['git', 'show', 'HEAD:data.json'], capture_output=True, text=True).stdout)
+          new = json.load(open('data.json'))
+          sys.exit(0 if old.get('series') == new.get('series') else 1)"; then
+            echo "FRED has nothing new; skipping commit."
+            git checkout -- data.json index.html sitemap.xml
+            exit 0
+          fi
           git add data.json index.html sitemap.xml
           if git diff --cached --quiet; then
             echo "No changes."

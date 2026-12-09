@@ -1,6 +1,6 @@
 # US Financial Stress Monitor
 
-A one-page dashboard of US financial stress in two parts, updated four times a day. Live at https://forge7.ai/
+A one-page dashboard of US financial stress in two parts, checked for new data every hour. Live at https://forge7.ai/
 
 **Financial system health** (FRED):
 
@@ -32,7 +32,7 @@ Everything comes from FRED's public CSV download; no API keys. FRED doesn't carr
 - The script also writes today's readings as plain text into `index.html` (between `<!--SNAP:...-->` markers) and bumps `sitemap.xml`, so search engines and AI answer engines see current numbers without running JavaScript.
 - **Content section:** edit `reels.json` (newest first; title, one-line description, link, topic). `scripts/build_content.py` renders it into `index.html`, and the workflow reruns automatically when `reels.json` changes on GitHub.
 - `robots.txt`, `sitemap.xml`, `llms.txt`, `og-image.png`: search, AI-crawler and social-share files for https://forge7.ai/.
-- `.github/workflows/update-data.yml`: runs the script four times a day, every day, at 5:07am, 10:07am, 1:07pm and 4:07pm US Eastern time (schedule set in America/New_York, so EST/EDT is handled automatically) and commits the new `data.json`. GitHub Pages then republishes the site.
+- `.github/workflows/update-data.yml`: runs every hour from 5:17am to 8:17pm US Eastern time (schedule set in America/New_York, so EST/EDT is handled automatically). It commits only when FRED has published new numbers, so a late or skipped run is caught up by the next one. GitHub Pages then republishes the site.
 
 ## Setup (one time)
 
