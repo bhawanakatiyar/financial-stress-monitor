@@ -46,15 +46,22 @@ FMT = {"repo": lambda v: f"${v:.1f}B", "sofr": lambda v: f"{v:+d} bps" if v else
        "dw": lambda v: f"${v:.1f}B", "stress": lambda v: f"{v:.2f}"}
 
 
+DOWN = set()  # hosts that already failed every retry this run; later calls to them fail fast
+
+
 def get(url, headers=None):
-    for attempt in range(4):
+    host = urllib.request.urlparse(url).netloc
+    if host in DOWN:
+        raise RuntimeError(f"{host} unreachable earlier in this run")
+    for attempt in range(3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "financial-stress-monitor/1.0", **(headers or {})})
-            with urllib.request.urlopen(req, timeout=60, context=SSL_CTX) as resp:
+            with urllib.request.urlopen(req, timeout=30, context=SSL_CTX) as resp:
                 return resp.read().decode("utf-8")
         except Exception as e:  # network hiccup: back off and retry
             print(f"{url.split('?')[0]} attempt {attempt + 1} failed: {e}", file=sys.stderr)
             time.sleep(5 * (attempt + 1))
+    DOWN.add(host)
     raise RuntimeError(f"Could not fetch {url.split('?')[0]}")
 
 
@@ -149,31 +156,50 @@ def main():
     today = date.today()
     daily_start = today - timedelta(days=365)
     weekly_start = today - timedelta(days=550)
-
-    series = {}
-    series["repo"] = [[d, round(v, 3)] for d, v in fetch("RPONTTLD", daily_start)]
-    series["stress"] = [[d, v] for d, v in fetch("STLFSI4", weekly_start)]
-    # Discount window primary credit is reported in $ millions; store $ billions.
-    series["dw"] = [[d, round(v / 1000, 3)] for d, v in fetch("WLCFLPCL", weekly_start)]
-
-    # SOFR alongside the top of the Fed's target range on the same day.
-    ceiling = dict(fetch("DFEDTARU", daily_start - timedelta(days=10)))
-    last_ceiling = None
-    sofr = []
-    for d, v in fetch("SOFR", daily_start):
-        last_ceiling = ceiling.get(d, last_ceiling)
-        if last_ceiling is not None:
-            sofr.append([d, v, last_ceiling])
-    series["sofr"] = sofr
-
-    series["hy"] = [[d, v] for d, v in fetch("BAMLH0A0HYM2", daily_start)]
-    series["vix"] = [[d, v] for d, v in fetch("VIXCLS", daily_start)]
-
-    # S&P 500 (FRED, official close; needs ~10 months of history for the 200-day average).
-    spx = fetch("SP500", today - timedelta(days=730))
     wide_start = daily_start - timedelta(days=60)
+    old = json.loads(OUT.read_text())["series"] if OUT.exists() else {}
+    series, stale = {}, []
 
-    # Tiingo (RSP, IWM, SPY): breadth, plus a same-day S&P 500 estimate from SPY. FRED-only if no key or it fails.
+    def build(key, fn):
+        """Fetch one series; if its source is down, keep the last good copy so the rest still update."""
+        try:
+            series[key] = fn()
+        except Exception as e:
+            if key not in old:
+                raise
+            print(f"{key}: kept previous data ({e})", file=sys.stderr)
+            series[key] = old[key]
+            stale.append(key)
+
+    build("repo", lambda: [[d, round(v, 3)] for d, v in fetch("RPONTTLD", daily_start)])
+    build("stress", lambda: [[d, v] for d, v in fetch("STLFSI4", weekly_start)])
+    # Discount window primary credit is reported in $ millions; store $ billions.
+    build("dw", lambda: [[d, round(v / 1000, 3)] for d, v in fetch("WLCFLPCL", weekly_start)])
+
+    def sofr():  # SOFR alongside the top of the Fed's target range on the same day
+        ceiling, last, out = dict(fetch("DFEDTARU", daily_start - timedelta(days=10))), None, []
+        for d, v in fetch("SOFR", daily_start):
+            last = ceiling.get(d, last)
+            if last is not None:
+                out.append([d, v, last])
+        return out
+    build("sofr", sofr)
+    build("hy", lambda: [[d, v] for d, v in fetch("BAMLH0A0HYM2", daily_start)])
+    build("vix", lambda: [[d, v] for d, v in fetch("VIXCLS", daily_start)])
+
+    # S&P 500 official closes (FRED; ~2 years so the 200-day average is complete). If FRED is down, rebuild
+    # from the last good data.json (official rows only) and reuse its stored 200-day averages.
+    old_ma = {}
+    try:
+        spx = fetch("SP500", today - timedelta(days=730))
+    except Exception as e:
+        est_old = set(old.get("spx_est", {}).get("dates", []))
+        spx = [(r[0], r[1]) for r in old["spx"] if r[0] not in est_old]
+        old_ma = {r[0]: r[2] for r in old["spx"] if r[0] not in est_old}
+        print(f"spx: kept previous official closes ({e})", file=sys.stderr)
+        stale.append("spx")
+
+    # Tiingo (RSP, IWM, SPY): breadth, plus a same-day S&P 500 estimate from SPY.
     key = os.environ.get("TIINGO_KEY", "").strip()
     est_dates, intraday = [], None
     try:
@@ -183,11 +209,12 @@ def main():
         series["breadth"] = tiingo_breadth(rows, intraday)
         spx, est_dates = extend_spx(spx, close["SPY"], intraday)
     except Exception as e:
-        print(f"Breadth from FRED stand-in, no S&P estimate ({e})", file=sys.stderr)
-        series["breadth"] = fred_breadth([r for r in spx if r[0] >= wide_start.isoformat()], wide_start)
+        print(f"Tiingo unavailable ({e}); breadth from FRED stand-in, no S&P estimate", file=sys.stderr)
+        build("breadth", lambda: fred_breadth([r for r in spx if r[0] >= wide_start.isoformat()], wide_start))
 
     ma = sma([v for _, v in spx], 200)
-    series["spx"] = [[d, round(v, 2), round(m, 2) if m else None] for (d, v), m in zip(spx, ma) if d >= daily_start.isoformat()]
+    series["spx"] = [[d, round(v, 2), round(m, 2) if m else old_ma.get(d)] for (d, v), m in zip(spx, ma)
+                     if d >= daily_start.isoformat()]
     # Which S&P rows are estimates from SPY (not yet published by FRED), and whether the last one is intraday.
     series["spx_est"] = {"dates": est_dates, "intraday": intraday if est_dates and est_dates[-1] == (intraday or "")[:10] else None}
 
@@ -195,6 +222,8 @@ def main():
     OUT.write_text(json.dumps(payload, separators=(",", ":")))
     update_page(series, json.loads(LEVELS.read_text()), datetime.now(timezone.utc).date())
     print("Wrote", OUT, {k: (len(v), v[-1][0]) if isinstance(v, list) else v.get("date", v.get("dates")) for k, v in series.items()})
+    if stale:
+        print("Kept previous data for:", ", ".join(stale), file=sys.stderr)
 
 
 # ---------------- market signal rules (mirror of MARKET in index.html) ----------------

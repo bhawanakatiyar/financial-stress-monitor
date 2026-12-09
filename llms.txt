@@ -17,6 +17,7 @@ Rule of thumb: one gauge alone is noise; two or more moving together is the sign
 
 1. Fear gauge (VIX, FRED VIXCLS): judged on direction. Calm under 20 and at or below its 20-day average; Watch falling after a spike or low but rising; Stress 20+ and rising, or above 30.
 2. Breadth (Tiingo): over 1 month, including today's move during market hours, does the equal-weight S&P 500 (RSP) keep up with the S&P 500 (SPY), and do small caps (IWM)? Calm if both keep up (within 1 pt), Watch if one lags, Stress if both lag. Published only as return gaps and indexed lines.
+   Same-day S&P 500 values marked ≈ are estimates scaled from SPY's move since FRED's last official close (data.json series.spx_est lists the estimated dates).
 3. S&P 500 vs its 200-day moving average (FRED SP500): Calm more than 1% above, Watch within 1% ("on the edge"), Stress more than 1% below.
 4. Junk bonds (the ICE BofA high-yield spread, FRED BAMLH0A0HYM2, which HYG tracks): recovering confirms a rally; dropping is an early warning. Calm under 4% and not widening; Watch above 4% or +0.25 pts in 20 days; Stress above 5.5% or +0.5 pts.
 5. Floor and ceiling: S&P 500 vs hand-set floor and breakout levels (https://forge7.ai/levels.json). Calm above the breakout, Watch in between, Stress below the floor.
