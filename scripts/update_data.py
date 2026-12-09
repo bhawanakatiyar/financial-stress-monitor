@@ -88,11 +88,13 @@ TIINGO = "https://api.tiingo.com"
 NY = ZoneInfo("America/New_York")
 
 
-def tiingo_breadth(key, start):
-    """RSP and IWM vs SPY from Tiingo daily adjusted closes, plus today's IEX price while it's today in New York."""
+def tiingo_prices(key, start):
+    """Tiingo daily closes for SPY, RSP and IWM, plus today's IEX price while it's today in New York.
+    Returns ({ticker: [(date, adjusted close)]}, {ticker: {date: close}}, intraday timestamp or None)."""
     auth = {"Authorization": f"Token {key}"}
-    rows = {t: [(r["date"][:10], r["adjClose"]) for r in json.loads(get(f"{TIINGO}/tiingo/daily/{t}/prices?startDate={start}", auth))]
-            for t in ("SPY", "RSP", "IWM")}
+    raw = {t: json.loads(get(f"{TIINGO}/tiingo/daily/{t}/prices?startDate={start}", auth)) for t in ("SPY", "RSP", "IWM")}
+    rows = {t: [(r["date"][:10], r["adjClose"]) for r in v] for t, v in raw.items()}
+    close = {t: {r["date"][:10]: r["close"] for r in v} for t, v in raw.items()}
     intraday = None
     try:
         live = {q["ticker"]: q for q in json.loads(get(f"{TIINGO}/iex/?tickers=SPY,RSP,IWM", auth))}
@@ -103,14 +105,31 @@ def tiingo_breadth(key, start):
                 and all(rows[t][-1][0] < today for t in rows):
             for t in rows:
                 rows[t].append((today, float(last[t])))
+                close[t][today] = float(last[t])
             intraday = min(stamps).strftime("%Y-%m-%dT%H:%M%z")
     except Exception as e:  # live prices are a bonus; daily closes are enough
         print(f"Tiingo IEX skipped: {e}", file=sys.stderr)
+    return rows, close, intraday
+
+
+def tiingo_breadth(rows, intraday):
+    """RSP and IWM vs SPY."""
     return derive_breadth(
         [("SPY", "S&P 500 (SPY)", "SPY", rows["SPY"]), ("RSP", "Equal-weight S&P 500 (RSP)", "RSP", rows["RSP"]),
          ("IWM", "Small caps (IWM)", "IWM", rows["IWM"])],
         [("Equal-weight S&P 500 (RSP) vs S&P 500", "RSP", "SPY"), ("Small caps (IWM) vs S&P 500", "IWM", "SPY")],
         "tiingo", intraday)
+
+
+def extend_spx(spx, spy_close, intraday):
+    """FRED posts the S&P 500 a day or more late. For each later day Tiingo has (including today's live price),
+    estimate the index as FRED's last official close scaled by SPY's move since that date. Returns (rows, estimated dates)."""
+    base_d, base_v = spx[-1]
+    if base_d not in spy_close:
+        return spx, []
+    later = sorted(d for d in spy_close if d > base_d)
+    est = [(d, round(base_v * spy_close[d] / spy_close[base_d], 2)) for d in later]
+    return spx + est, [d for d, _ in est]
 
 
 def fred_breadth(spx, start):
@@ -150,26 +169,32 @@ def main():
     series["hy"] = [[d, v] for d, v in fetch("BAMLH0A0HYM2", daily_start)]
     series["vix"] = [[d, v] for d, v in fetch("VIXCLS", daily_start)]
 
-    # S&P 500 close with its 200-day average (needs ~10 months of history before the window).
+    # S&P 500 (FRED, official close; needs ~10 months of history for the 200-day average).
     spx = fetch("SP500", today - timedelta(days=730))
-    ma = sma([v for _, v in spx], 200)
-    series["spx"] = [[d, round(v, 2), round(m, 2) if m else None] for (d, v), m in zip(spx, ma) if d >= daily_start.isoformat()]
-
-    # Breadth: RSP and IWM vs SPY from Tiingo; FRED stand-in if there's no key or Tiingo fails.
     wide_start = daily_start - timedelta(days=60)
+
+    # Tiingo (RSP, IWM, SPY): breadth, plus a same-day S&P 500 estimate from SPY. FRED-only if no key or it fails.
     key = os.environ.get("TIINGO_KEY", "").strip()
+    est_dates, intraday = [], None
     try:
         if not key:
             raise RuntimeError("TIINGO_KEY not set")
-        series["breadth"] = tiingo_breadth(key, wide_start.isoformat())
+        rows, close, intraday = tiingo_prices(key, wide_start.isoformat())
+        series["breadth"] = tiingo_breadth(rows, intraday)
+        spx, est_dates = extend_spx(spx, close["SPY"], intraday)
     except Exception as e:
-        print(f"Breadth from FRED stand-in ({e})", file=sys.stderr)
+        print(f"Breadth from FRED stand-in, no S&P estimate ({e})", file=sys.stderr)
         series["breadth"] = fred_breadth([r for r in spx if r[0] >= wide_start.isoformat()], wide_start)
+
+    ma = sma([v for _, v in spx], 200)
+    series["spx"] = [[d, round(v, 2), round(m, 2) if m else None] for (d, v), m in zip(spx, ma) if d >= daily_start.isoformat()]
+    # Which S&P rows are estimates from SPY (not yet published by FRED), and whether the last one is intraday.
+    series["spx_est"] = {"dates": est_dates, "intraday": intraday if est_dates and est_dates[-1] == (intraday or "")[:10] else None}
 
     payload = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "series": series}
     OUT.write_text(json.dumps(payload, separators=(",", ":")))
     update_page(series, json.loads(LEVELS.read_text()), datetime.now(timezone.utc).date())
-    print("Wrote", OUT, {k: (len(v), v[-1][0]) if isinstance(v, list) else v["date"] for k, v in series.items()})
+    print("Wrote", OUT, {k: (len(v), v[-1][0]) if isinstance(v, list) else v.get("date", v.get("dates")) for k, v in series.items()})
 
 
 # ---------------- market signal rules (mirror of MARKET in index.html) ----------------
@@ -195,11 +220,19 @@ def breadth_signal(b):
     return lvl, f"{desc} ({when}): {gaps}", b["date"]
 
 
-def trend_signal(rows):
+def spx_label(rows, est):
+    """'7,257' for an official FRED close; 'about 7,281 (estimated from SPY, intraday)' for an estimate."""
+    d, c = rows[-1][0], rows[-1][1]
+    if d not in (est or {}).get("dates", []):
+        return f"{c:,.0f}"
+    return f"about {c:,.0f} ({'intraday ' if est.get('intraday') else ''}estimate from SPY)"
+
+
+def trend_signal(rows, est=None):
     d, c, m = rows[-1]
     pct = (c / m - 1) * 100
     lvl, desc = ("calm", "above trend") if pct > 1 else ("stress", "below trend") if pct < -1 else ("watch", "on the edge")
-    return lvl, f"{c:,.0f}, {pct:+.1f}% vs its 200-day average of {m:,.0f} ({desc})", d
+    return lvl, f"{spx_label(rows, est)}, {pct:+.1f}% vs its 200-day average of {m:,.0f} ({desc})", d
 
 
 def junk_signal(rows):
@@ -214,7 +247,7 @@ def junk_signal(rows):
     return lvl, txt, rows[-1][0]
 
 
-def levels_signal(rows, lv):
+def levels_signal(rows, lv, est=None):
     d, c, _ = rows[-1]
     f, b = lv["floor"]["level"], lv["breakout"]["level"]
     if c > b:
@@ -223,7 +256,7 @@ def levels_signal(rows, lv):
         lvl, desc = "stress", f"below the {f:,.0f} floor"
     else:
         lvl, desc = "watch", f"inside the {f:,.0f}–{b:,.0f} range"
-    return lvl, f"S&P 500 {c:,.0f}, {desc}", d
+    return lvl, f"S&P 500 {spx_label(rows, est)}, {desc}", d
 
 
 def nice_date(iso):
@@ -263,8 +296,8 @@ def update_page(series, lv, today):
         sys_parts.append(f"{NAMES[g]} {FMT[g](v)} ({lvl}, {nice_date(r[0])})")
 
     signals = [("Fear gauge (VIX)", vix_signal(series["vix"])), ("Breadth", breadth_signal(series["breadth"])),
-               ("S&P 500 vs 200-day average", trend_signal(series["spx"])), ("Junk bonds", junk_signal(series["hy"])),
-               ("Floor and ceiling", levels_signal(series["spx"], lv))]
+               ("S&P 500 vs 200-day average", trend_signal(series["spx"], series.get("spx_est"))), ("Junk bonds", junk_signal(series["hy"])),
+               ("Floor and ceiling", levels_signal(series["spx"], lv, series.get("spx_est")))]
     mk_counts = {"calm": 0, "watch": 0, "stress": 0}
     mk_parts = []
     for name, s in signals:

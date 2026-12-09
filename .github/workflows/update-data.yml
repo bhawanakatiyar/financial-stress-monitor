@@ -2,11 +2,11 @@ name: Update FRED data
 
 on:
   schedule:
-    # Every hour from 5:17am to 8:17pm on the US Eastern clock (EST/EDT handled by GitHub). FRED posts at irregular
-    # times and GitHub sometimes delays or drops scheduled runs, so checking hourly picks up new numbers within about
-    # an hour and makes any single missed run harmless. Runs only commit when FRED has new data (see below).
-    - cron: "17 5-20 * * *"
-      timezone: "America/New_York"
+    # Every hour, around the clock, in plain UTC. (GitHub's newer "timezone" option fired only about once a day
+    # for this repo, so it's not used.) FRED and Tiingo post at irregular times and GitHub can delay or drop a
+    # scheduled run, so checking hourly picks up new numbers fast and makes a missed run harmless.
+    # Runs only commit when the data actually changed (see "Commit if changed").
+    - cron: "17 * * * *"
   workflow_dispatch: {}
   push:
     # Rebuild the Content section as soon as reels.json is edited.
