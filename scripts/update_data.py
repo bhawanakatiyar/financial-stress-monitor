@@ -1,7 +1,10 @@
 """Pull the dashboard's series and write data.json, then prerender today's readings into index.html.
 
-Everything comes from FRED's public CSV download (no API key): the four financial-system gauges,
-plus VIX, the high-yield spread, the S&P 500, the Nasdaq-100 and the Dow Jones Composite.
+Most series come from FRED's public CSV download (no API key): the four financial-system gauges,
+plus VIX, the high-yield spread and the S&P 500. Breadth compares the equal-weight S&P 500 (RSP) and small caps (IWM)
+with the S&P 500 (SPY) using Tiingo (needs TIINGO_KEY; daily closes plus today's IEX price during market hours).
+Only the derived gaps and indexed lines are published, never raw ETF prices. Without a key, or if Tiingo fails,
+breadth falls back to a FRED stand-in (Dow Jones Composite and Nasdaq-100 vs the S&P 500).
 
 Run daily by .github/workflows/update-data.yml; safe to run by hand: python scripts/update_data.py
 """
@@ -9,6 +12,7 @@ import csv
 import html as htmllib
 import io
 import json
+import os
 import re
 import ssl
 import sys
@@ -16,6 +20,7 @@ import time
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data.json"
@@ -66,16 +71,55 @@ def fetch(series_id, start):
     return rows
 
 
-def derive_breadth(spx, ndx, djca):
-    """Breadth proxy, "big tech vs the rest": 1-month (21 trading days) return gaps on dates all three share,
-    plus 6-month performance indexed to 100 for the chart."""
-    a, n, d = dict(spx), dict(ndx), dict(djca)
-    days = [x for x, _ in spx if x in n and x in d]
-    ret = lambda s: (s[days[-1]] / s[days[-22]] - 1) * 100
+def derive_breadth(lines, pairs, source, intraday=None):
+    """1-month (21 trading days) return gaps on dates all lines share, plus 6-month performance indexed to 100.
+    lines: [(key, name, short, rows)], base first. pairs: [(label, key_a, key_b)] -> gap = return(a) - return(b)."""
+    data = {k: dict(rows) for k, _, _, rows in lines}
+    days = [d for d, _ in lines[0][3] if all(d in v for v in data.values())]
+    ret = lambda k: (data[k][days[-1]] / data[k][days[-22]] - 1) * 100
     win = days[-126:]
-    idx = lambda s: [[x, round(s[x] / s[win[0]] * 100, 2)] for x in win]
-    return {"date": days[-1], "rest": round(ret(d) - ret(a), 2), "vs_tech": round(ret(a) - ret(n), 2),
-            "idx": {"SPX": idx(a), "NDX": idx(n), "DJCA": idx(d)}}
+    return {"source": source, "date": days[-1], "intraday": intraday,
+            "pairs": [{"label": label, "gap": round(ret(a) - ret(b), 2)} for label, a, b in pairs],
+            "lines": [{"key": k, "name": name, "short": short,
+                       "rows": [[d, round(data[k][d] / data[k][win[0]] * 100, 2)] for d in win]} for k, name, short, _ in lines]}
+
+
+TIINGO = "https://api.tiingo.com"
+NY = ZoneInfo("America/New_York")
+
+
+def tiingo_breadth(key, start):
+    """RSP and IWM vs SPY from Tiingo daily adjusted closes, plus today's IEX price while it's today in New York."""
+    auth = {"Authorization": f"Token {key}"}
+    rows = {t: [(r["date"][:10], r["adjClose"]) for r in json.loads(get(f"{TIINGO}/tiingo/daily/{t}/prices?startDate={start}", auth))]
+            for t in ("SPY", "RSP", "IWM")}
+    intraday = None
+    try:
+        live = {q["ticker"]: q for q in json.loads(get(f"{TIINGO}/iex/?tickers=SPY,RSP,IWM", auth))}
+        stamps = [datetime.fromisoformat(live[t]["timestamp"]).astimezone(NY) for t in rows]
+        today = datetime.now(NY).date().isoformat()
+        last = {t: live[t].get("tngoLast") or live[t].get("last") for t in rows}
+        if all(st.date().isoformat() == today for st in stamps) and all(last.values()) \
+                and all(rows[t][-1][0] < today for t in rows):
+            for t in rows:
+                rows[t].append((today, float(last[t])))
+            intraday = min(stamps).strftime("%Y-%m-%dT%H:%M%z")
+    except Exception as e:  # live prices are a bonus; daily closes are enough
+        print(f"Tiingo IEX skipped: {e}", file=sys.stderr)
+    return derive_breadth(
+        [("SPY", "S&P 500 (SPY)", "SPY", rows["SPY"]), ("RSP", "Equal-weight S&P 500 (RSP)", "RSP", rows["RSP"]),
+         ("IWM", "Small caps (IWM)", "IWM", rows["IWM"])],
+        [("Equal-weight S&P 500 (RSP) vs S&P 500", "RSP", "SPY"), ("Small caps (IWM) vs S&P 500", "IWM", "SPY")],
+        "tiingo", intraday)
+
+
+def fred_breadth(spx, start):
+    """Stand-in when Tiingo isn't available: does the Dow Jones Composite keep up with the S&P 500,
+    and does the S&P 500 keep up with the Nasdaq-100?"""
+    return derive_breadth(
+        [("SPX", "S&P 500", "S&P", spx), ("NDX", "Nasdaq-100 (big tech)", "NDX", fetch("NASDAQ100", start)),
+         ("DJCA", "Dow Composite (the rest)", "Dow", fetch("DJCA", start))],
+        [("Dow Jones Composite vs S&P 500", "DJCA", "SPX"), ("S&P 500 vs Nasdaq-100", "SPX", "NDX")], "fred")
 
 
 def sma(values, n):
@@ -111,10 +155,16 @@ def main():
     ma = sma([v for _, v in spx], 200)
     series["spx"] = [[d, round(v, 2), round(m, 2) if m else None] for (d, v), m in zip(spx, ma) if d >= daily_start.isoformat()]
 
-    # Breadth proxy: does the rest of the market (Dow Jones Composite) keep up, and does the S&P keep up with big tech (Nasdaq-100)?
+    # Breadth: RSP and IWM vs SPY from Tiingo; FRED stand-in if there's no key or Tiingo fails.
     wide_start = daily_start - timedelta(days=60)
-    series["breadth"] = derive_breadth([r for r in spx if r[0] >= wide_start.isoformat()],
-                                       fetch("NASDAQ100", wide_start), fetch("DJCA", wide_start))
+    key = os.environ.get("TIINGO_KEY", "").strip()
+    try:
+        if not key:
+            raise RuntimeError("TIINGO_KEY not set")
+        series["breadth"] = tiingo_breadth(key, wide_start.isoformat())
+    except Exception as e:
+        print(f"Breadth from FRED stand-in ({e})", file=sys.stderr)
+        series["breadth"] = fred_breadth([r for r in spx if r[0] >= wide_start.isoformat()], wide_start)
 
     payload = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "series": series}
     OUT.write_text(json.dumps(payload, separators=(",", ":")))
@@ -138,10 +188,11 @@ def vix_signal(rows):
 
 
 def breadth_signal(b):
-    keep = (b["rest"] >= -1) + (b["vs_tech"] >= -1)
+    keep = sum(p["gap"] >= -1 for p in b["pairs"])
     lvl, desc = {2: ("calm", "broad"), 1: ("watch", "mixed"), 0: ("stress", "narrow")}[keep]
-    return lvl, (f"{desc}: over 1 month the Dow Jones Composite is {b['rest']:+.1f} pts vs the S&P 500, "
-                 f"and the S&P 500 is {b['vs_tech']:+.1f} pts vs the Nasdaq-100"), b["date"]
+    when = "over 1 month, including today so far" if b.get("intraday") else "over 1 month"
+    gaps = "; ".join(f"{p['label']} {round(p['gap'], 1) + 0:+.1f} pts" for p in b["pairs"])
+    return lvl, f"{desc} ({when}): {gaps}", b["date"]
 
 
 def trend_signal(rows):

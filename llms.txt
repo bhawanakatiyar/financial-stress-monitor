@@ -16,7 +16,7 @@ Rule of thumb: one gauge alone is noise; two or more moving together is the sign
 ## Five market signals to watch
 
 1. Fear gauge (VIX, FRED VIXCLS): judged on direction. Calm under 20 and at or below its 20-day average; Watch falling after a spike or low but rising; Stress 20+ and rising, or above 30.
-2. Breadth (proxy, from FRED): big tech vs the rest. Over 1 month, does the Dow Jones Composite (DJCA) keep up with the S&P 500, and does the S&P 500 keep up with the Nasdaq-100? Calm if both keep up (within 1 pt), Watch if one lags, Stress if both lag. Stands in for RSP and IWM vs SPY, which FRED doesn't carry.
+2. Breadth (Tiingo): over 1 month, including today's move during market hours, does the equal-weight S&P 500 (RSP) keep up with the S&P 500 (SPY), and do small caps (IWM)? Calm if both keep up (within 1 pt), Watch if one lags, Stress if both lag. Published only as return gaps and indexed lines.
 3. S&P 500 vs its 200-day moving average (FRED SP500): Calm more than 1% above, Watch within 1% ("on the edge"), Stress more than 1% below.
 4. Junk bonds (the ICE BofA high-yield spread, FRED BAMLH0A0HYM2, which HYG tracks): recovering confirms a rally; dropping is an early warning. Calm under 4% and not widening; Watch above 4% or +0.25 pts in 20 days; Stress above 5.5% or +0.5 pts.
 5. Floor and ceiling: S&P 500 vs hand-set floor and breakout levels (https://forge7.ai/levels.json). Calm above the breakout, Watch in between, Stress below the floor.
@@ -34,4 +34,4 @@ The page's Content section lists short Instagram reels by Theta Vega Works (http
 ## Data
 
 - [Live dashboard](https://forge7.ai/): today's readings appear as plain text in the "What is the US financial stress level today?" answer
-- [data.json](https://forge7.ai/data.json): past year of every series as JSON (spx rows are [date, close, 200-day average]; breadth holds the 1-month gaps in percentage points (rest = Dow Composite minus S&P 500, vs_tech = S&P 500 minus Nasdaq-100) plus 6-month performance indexed to 100), {"updated": ISO time, "series": {gauge: [[date, value], ...]}}; the "sofr" rows are [date, SOFR %, Fed ceiling %]
+- [data.json](https://forge7.ai/data.json): past year of every series as JSON (spx rows are [date, close, 200-day average]; breadth holds source, date, intraday time (if today's move is included), pairs (1-month return gaps in percentage points, e.g. RSP minus SPY) and lines (6-month performance indexed to 100)), {"updated": ISO time, "series": {gauge: [[date, value], ...]}}; the "sofr" rows are [date, SOFR %, Fed ceiling %]

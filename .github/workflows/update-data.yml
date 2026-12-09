@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - name: Fetch latest series
         run: python scripts/update_data.py
+        env:
+          TIINGO_KEY: ${{ secrets.TIINGO_KEY }}
       - name: Build Content section from reels.json
         run: python scripts/build_content.py
       - name: Commit if changed

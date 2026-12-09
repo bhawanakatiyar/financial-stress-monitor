@@ -891,7 +891,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
    "@type": "Dataset",
    "@id": "https://forge7.ai/#dataset",
    "name": "US Financial Stress Monitor: financial system gauges and market signals",
-   "description": "Past year of US financial system and stock market signals with Calm/Watch/Stress status. Financial system: Standing Repo Facility usage (RPONTTLD), SOFR vs the Fed funds target ceiling (SOFR, DFEDTARU), discount window primary credit (WLCFLPCL), St. Louis Fed Financial Stress Index (STLFSI4). Market signals: VIX vs its 20-day average (VIXCLS), breadth as big tech vs the rest (Dow Jones Composite DJCA vs S&P 500, S&P 500 vs Nasdaq-100 NASDAQ100), S&P 500 vs its 200-day moving average (SP500), ICE BofA US high-yield OAS (BAMLH0A0HYM2), and S&P 500 floor and breakout levels.",
+   "description": "Past year of US financial system and stock market signals with Calm/Watch/Stress status. Financial system: Standing Repo Facility usage (RPONTTLD), SOFR vs the Fed funds target ceiling (SOFR, DFEDTARU), discount window primary credit (WLCFLPCL), St. Louis Fed Financial Stress Index (STLFSI4). Market signals: VIX vs its 20-day average (VIXCLS), breadth as the equal-weight S&P 500 (RSP) and small caps (IWM) vs the S&P 500 (SPY), published only as return gaps and indexed lines (Tiingo), S&P 500 vs its 200-day moving average (SP500), ICE BofA US high-yield OAS (BAMLH0A0HYM2), and S&P 500 floor and breakout levels.",
    "url": "https://forge7.ai/",
    "creator": {
     "@id": "https://forge7.ai/#creator"
@@ -945,7 +945,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
      "name": "What is the US financial stress level today?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "As of Dec 9, 2026: financial system health has 0 of 4 gauges in stress, 1 on watch and 3 calm. Some gauges are elevated, but not enough together to signal a crisis. Market signals: 0 of 5 calm, 4 on watch, 1 in stress. Market signals are mixed; watch for them to line up. Latest readings: Fed repo borrowing $0.1B (calm, Dec 8, 2026); SOFR vs the Fed ceiling -9 bps (watch, Dec 8, 2026); Discount window loans $9.1B (calm, Dec 2, 2026); St. Louis Fed Financial Stress Index -0.14 (calm, Nov 27, 2026); Fear gauge (VIX): 21.83 at the last close, falling after a spike (20-day average 23.4) (watch, Dec 8, 2026); Breadth: mixed: over 1 month the Dow Jones Composite is +1.3 pts vs the S&P 500, and the S&P 500 is -1.1 pts vs the Nasdaq-100 (watch, Dec 7, 2026); S&P 500 vs 200-day average: 7,223, -2.0% vs its 200-day average of 7,369 (below trend) (stress, Dec 7, 2026); Junk bonds: high-yield spread 3.63% (+0.29 pts over 20 days), softening (watch, Dec 7, 2026); Floor and ceiling: S&P 500 7,223, inside the 6,910–7,380 range (watch, Dec 7, 2026)."
+      "text": "As of Dec 9, 2026: financial system health has 0 of 4 gauges in stress, 1 on watch and 3 calm. Some gauges are elevated, but not enough together to signal a crisis. Market signals: 1 of 5 calm, 3 on watch, 1 in stress. Market signals are mixed; watch for them to line up. Latest readings: Fed repo borrowing $0.1B (calm, Dec 8, 2026); SOFR vs the Fed ceiling -9 bps (watch, Dec 8, 2026); Discount window loans $9.1B (calm, Dec 2, 2026); St. Louis Fed Financial Stress Index -0.45 (calm, Dec 4, 2026); Fear gauge (VIX): 21.83 at the last close, falling after a spike (20-day average 23.4) (watch, Dec 8, 2026); Breadth: broad (over 1 month, including today so far): Equal-weight S&P 500 (RSP) vs S&P 500 +2.5 pts; Small caps (IWM) vs S&P 500 +0.0 pts (calm, Dec 9, 2026); S&P 500 vs 200-day average: 7,257, -1.5% vs its 200-day average of 7,371 (below trend) (stress, Dec 8, 2026); Junk bonds: high-yield spread 3.60% (+0.30 pts over 20 days), softening (watch, Dec 8, 2026); Floor and ceiling: S&P 500 7,257, inside the 6,910–7,380 range (watch, Dec 8, 2026)."
      }
     },
     {
@@ -1025,7 +1025,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
      "name": "What is market breadth, and how does the monitor measure it?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Breadth asks whether most stocks are rising with the market or just a few big tech names. The S&P 500 is weighted by size, so a handful of giants can carry it. Traders often compare the equal-weight S&P 500 (RSP) and small caps (IWM) with the S&P 500. This monitor uses free public FRED data as a stand-in, \"big tech vs the rest\": it checks whether the Dow Jones Composite (industrials, transports and utilities) keeps up with the S&P 500, and whether the S&P 500 keeps up with the Nasdaq-100 (big tech), over the past month. Both keeping up (within 1 percentage point) is broad (Calm); one lagging is mixed (Watch); both lagging is narrow (Stress)."
+      "text": "Breadth asks whether most stocks are rising with the market or just a few big tech names. The S&P 500 is weighted by size, so a handful of giants can carry it. Traders often compare the equal-weight S&P 500 (RSP) and small caps (IWM) with the S&P 500. This monitor does exactly that: over the past month, including today's move during market hours, does RSP keep up with SPY, and does IWM keep up with SPY? Both keeping up (within 1 percentage point) is broad (Calm); one lagging is mixed (Watch); both lagging is narrow (Stress)."
      }
     },
     {
@@ -1057,7 +1057,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
      "name": "How often is the data updated?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The site checks for new data every hour from 5 am to 8 pm Eastern time, every day, and updates as soon as FRED publishes new numbers. All data comes from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis), including the VIX, the high-yield spread, the S&P 500, the Nasdaq-100 and the Dow Jones Composite. Daily series lag by one business day, so the VIX shown is the last closing value and can differ from a live intraday quote; the discount window and St. Louis Fed index are weekly."
+      "text": "The site checks for new data every hour from 5 am to 8 pm Eastern time, every day, and updates as soon as FRED publishes new numbers. Most data comes from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis), including the VIX, the high-yield spread and the S&P 500. Breadth uses Tiingo prices for RSP, IWM and SPY, including today's move during market hours, and is shown only as return gaps. Daily series lag by one business day, so the VIX shown is the last closing value and can differ from a live intraday quote; the discount window and St. Louis Fed index are weekly."
      }
     },
     {
@@ -1271,7 +1271,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <header class="masthead"><a class="brand" href="/about" aria-label="Theta Vega Works by Forge7.ai, about us"><img src="/img/tvw-mark.png" alt="" width="61" height="40"><span class="brand-t"><span class="brand-n">Theta Vega Works</span><span class="brand-by">by Forge7.ai</span></span></a></header>
   <h1>US Financial Stress Monitor</h1>
   <p class="byline">By <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="byline">@theta_vega_works</a> on Instagram · follow for stress alerts · <a href="/about">About</a></p>
-  <div class="take lights" id="takeaway"><!--SNAP:take--><div class="tl" role="group" aria-label="Financial system: Caution. 0 in stress, 1 on watch, 3 calm. Some gauges are elevated, but not enough together to signal a crisis."><div class="tl-box" aria-hidden="true"><span class="lamp red"><b>0</b></span><span class="lamp amber on"><b>1</b></span><span class="lamp green"><b>3</b></span></div><div class="tl-txt" aria-hidden="true"><p class="tl-h">Financial system</p><p class="tl-s amber">Caution</p><p class="tl-c">0 in stress, 1 on watch, 3 calm</p><p class="tl-v">Some gauges are elevated, but not enough together to signal a crisis.</p></div></div><div class="tl" role="group" aria-label="Market signals: Caution. 1 in stress, 4 on watch, 0 calm. Market signals are mixed; watch for them to line up."><div class="tl-box" aria-hidden="true"><span class="lamp red"><b>1</b></span><span class="lamp amber on"><b>4</b></span><span class="lamp green"><b>0</b></span></div><div class="tl-txt" aria-hidden="true"><p class="tl-h">Market signals</p><p class="tl-s amber">Caution</p><p class="tl-c">1 in stress, 4 on watch, 0 calm</p><p class="tl-v">Market signals are mixed; watch for them to line up.</p></div></div><!--/SNAP--></div>
+  <div class="take lights" id="takeaway"><!--SNAP:take--><div class="tl" role="group" aria-label="Financial system: Caution. 0 in stress, 1 on watch, 3 calm. Some gauges are elevated, but not enough together to signal a crisis."><div class="tl-box" aria-hidden="true"><span class="lamp red"><b>0</b></span><span class="lamp amber on"><b>1</b></span><span class="lamp green"><b>3</b></span></div><div class="tl-txt" aria-hidden="true"><p class="tl-h">Financial system</p><p class="tl-s amber">Caution</p><p class="tl-c">0 in stress, 1 on watch, 3 calm</p><p class="tl-v">Some gauges are elevated, but not enough together to signal a crisis.</p></div></div><div class="tl" role="group" aria-label="Market signals: Caution. 1 in stress, 3 on watch, 1 calm. Market signals are mixed; watch for them to line up."><div class="tl-box" aria-hidden="true"><span class="lamp red"><b>1</b></span><span class="lamp amber on"><b>3</b></span><span class="lamp green"><b>1</b></span></div><div class="tl-txt" aria-hidden="true"><p class="tl-h">Market signals</p><p class="tl-s amber">Caution</p><p class="tl-c">1 in stress, 3 on watch, 1 calm</p><p class="tl-v">Market signals are mixed; watch for them to line up.</p></div></div><!--/SNAP--></div>
   <p class="note">Four gauges of strain inside the US financial system, plus five market signals to watch, checked every hour from 5 am to 8 pm Eastern and updated as soon as FRED (Federal Reserve Bank of St. Louis) publishes new numbers. One reading alone is noise; watch for several moving together. <span id="updated"></span></p>
 
   <div class="glance">
@@ -1354,9 +1354,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <section class="card" id="breadth" data-signal="breadth">
         <div class="head"><h3>2. Breadth</h3><span class="pill"></span></div>
         <div class="val">—</div><p class="desc"></p>
-        <p class="sub">Big tech vs the rest, 1-month return · <span class="asof"></span> · FRED SP500, NASDAQ100, DJCA</p>
-        <p class="what">Are most stocks rising with the market, or just a few big tech names? Checks whether the rest of the economy (Dow Jones Composite: industrials, transports, utilities) keeps up with the S&amp;P 500, and whether the S&amp;P 500 keeps up with big tech (Nasdaq-100). A stand-in for comparing the equal-weight S&amp;P (RSP) and small caps (IWM) with the S&amp;P 500.</p>
-        <p class="dir up"><b><span aria-hidden="true">↑</span> Higher is better:</b> for the Dow and S&amp;P lines: you want them keeping pace with or beating the Nasdaq-100</p>
+        <p class="sub">1-month return gap vs the S&amp;P 500 · <span class="asof"></span> · <span class="src">Tiingo (RSP, IWM, SPY)</span></p>
+        <p class="what">Are most stocks rising with the market, or just a few giant names? The S&amp;P 500 is weighted by size, so a handful of big tech stocks can carry it. This compares the equal-weight S&amp;P 500 (RSP, every company counts the same) and small caps (IWM) with the regular S&amp;P 500 (SPY). During market hours it includes today's move.</p>
+        <p class="dir up"><b><span aria-hidden="true">↑</span> Higher is better:</b> you want the RSP and IWM lines keeping pace with or beating the S&amp;P 500</p>
         <div class="chart"></div><p class="zones"></p>
       </section>
       <section class="card" id="trend" data-signal="trend">
@@ -1429,7 +1429,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <section class="faq" id="faq">
     <h2>Questions and answers</h2>
     <h3>What is the US financial stress level today?</h3>
-    <p id="today"><!--SNAP:today-->As of Dec 9, 2026: financial system health has 0 of 4 gauges in stress, 1 on watch and 3 calm. Some gauges are elevated, but not enough together to signal a crisis. Market signals: 0 of 5 calm, 4 on watch, 1 in stress. Market signals are mixed; watch for them to line up. Latest readings: Fed repo borrowing $0.1B (calm, Dec 8, 2026); SOFR vs the Fed ceiling -9 bps (watch, Dec 8, 2026); Discount window loans $9.1B (calm, Dec 2, 2026); St. Louis Fed Financial Stress Index -0.14 (calm, Nov 27, 2026); Fear gauge (VIX): 21.83 at the last close, falling after a spike (20-day average 23.4) (watch, Dec 8, 2026); Breadth: mixed: over 1 month the Dow Jones Composite is +1.3 pts vs the S&P 500, and the S&P 500 is -1.1 pts vs the Nasdaq-100 (watch, Dec 7, 2026); S&P 500 vs 200-day average: 7,223, -2.0% vs its 200-day average of 7,369 (below trend) (stress, Dec 7, 2026); Junk bonds: high-yield spread 3.63% (+0.29 pts over 20 days), softening (watch, Dec 7, 2026); Floor and ceiling: S&P 500 7,223, inside the 6,910–7,380 range (watch, Dec 7, 2026).<!--/SNAP--></p>
+    <p id="today"><!--SNAP:today-->As of Dec 9, 2026: financial system health has 0 of 4 gauges in stress, 1 on watch and 3 calm. Some gauges are elevated, but not enough together to signal a crisis. Market signals: 1 of 5 calm, 3 on watch, 1 in stress. Market signals are mixed; watch for them to line up. Latest readings: Fed repo borrowing $0.1B (calm, Dec 8, 2026); SOFR vs the Fed ceiling -9 bps (watch, Dec 8, 2026); Discount window loans $9.1B (calm, Dec 2, 2026); St. Louis Fed Financial Stress Index -0.45 (calm, Dec 4, 2026); Fear gauge (VIX): 21.83 at the last close, falling after a spike (20-day average 23.4) (watch, Dec 8, 2026); Breadth: broad (over 1 month, including today so far): Equal-weight S&P 500 (RSP) vs S&P 500 +2.5 pts; Small caps (IWM) vs S&P 500 +0.0 pts (calm, Dec 9, 2026); S&P 500 vs 200-day average: 7,257, -1.5% vs its 200-day average of 7,371 (below trend) (stress, Dec 8, 2026); Junk bonds: high-yield spread 3.60% (+0.30 pts over 20 days), softening (watch, Dec 8, 2026); Floor and ceiling: S&P 500 7,257, inside the 6,910–7,380 range (watch, Dec 8, 2026).<!--/SNAP--></p>
     <h3>How can I get alerted when financial stress rises?</h3>
     <p>Follow <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="faq">Theta Vega Works (@theta_vega_works) on Instagram</a>. Alerts are posted there when these gauges and signals move into Watch or Stress, especially when several turn red together.</p>
     <h3>What is the US Financial Stress Monitor?</h3>
@@ -1449,7 +1449,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h3>Why watch the VIX's direction instead of a number?</h3>
     <p>The VIX measures expected S&amp;P 500 swings over the next 30 days. What matters after a selloff is that it falls back from the spike and stays low, not that it hits an exact level. The monitor marks it Calm when it is under 20 and at or below its 20-day average, Watch when it is falling after a spike or low but rising, and Stress when it is 20 or higher and rising, or above 30.</p>
     <h3>What is market breadth, and how does the monitor measure it?</h3>
-    <p>Breadth asks whether most stocks are rising with the market or just a few big tech names. The S&amp;P 500 is weighted by size, so a handful of giants can carry it. Traders often compare the equal-weight S&amp;P 500 (RSP) and small caps (IWM) with the S&amp;P 500. This monitor uses free public FRED data as a stand-in, "big tech vs the rest": it checks whether the Dow Jones Composite (industrials, transports and utilities) keeps up with the S&amp;P 500, and whether the S&amp;P 500 keeps up with the Nasdaq-100 (big tech), over the past month. Both keeping up (within 1 percentage point) is broad (Calm); one lagging is mixed (Watch); both lagging is narrow (Stress).</p>
+    <p>Breadth asks whether most stocks are rising with the market or just a few big tech names. The S&amp;P 500 is weighted by size, so a handful of giants can carry it. Traders often compare the equal-weight S&amp;P 500 (RSP) and small caps (IWM) with the S&amp;P 500. This monitor does exactly that: over the past month, including today's move during market hours, does RSP keep up with SPY, and does IWM keep up with SPY? Both keeping up (within 1 percentage point) is broad (Calm); one lagging is mixed (Watch); both lagging is narrow (Stress).</p>
     <h3>Why does the S&amp;P 500's 200-day moving average matter?</h3>
     <p>The 200-day moving average is the market's long-term trend line. Trading above it is a healthy sign; within about 1% counts as on the edge; more than 1% below it means the long-term trend has turned down.</p>
     <h3>What do junk bonds say about a stock rally?</h3>
@@ -1457,12 +1457,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h3>What are the S&amp;P 500 floor and breakout levels?</h3>
     <p><!--SNAP:levels-->The floor is 6,910 (Nov 20 low) and the breakout line is 7,380. A close above the breakout line is Calm, between the two is Watch, and below the floor is Stress. These levels are set by hand and updated as the chart changes.<!--/SNAP--></p>
     <h3>How often is the data updated?</h3>
-    <p>The site checks for new data every hour from 5 am to 8 pm Eastern time, every day, and updates as soon as FRED publishes new numbers. All data comes from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis), including the VIX, the high-yield spread, the S&amp;P 500, the Nasdaq-100 and the Dow Jones Composite. Daily series lag by one business day, so the VIX shown is the last closing value and can differ from a live intraday quote; the discount window and St. Louis Fed index are weekly.</p>
+    <p>The site checks for new data every hour from 5 am to 8 pm Eastern time, every day, and updates as soon as FRED publishes new numbers. Most data comes from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis), including the VIX, the high-yield spread and the S&amp;P 500. Breadth uses Tiingo prices for RSP, IWM and SPY, including today's move during market hours, and is shown only as return gaps. Daily series lag by one business day, so the VIX shown is the last closing value and can differ from a live intraday quote; the discount window and St. Louis Fed index are weekly.</p>
     <h3>Do these signals predict a market crash?</h3>
     <p>No. The zones are rules of thumb, not official cutoffs, and these signals rarely give weeks of warning. Their value is keeping you from being overextended when several turn red at once. Repo borrowing and SOFR jump around month-end, quarter-end and year-end for calendar reasons. This site is for education only and is not investment advice.</p>
   </section>
   <p class="disclaimer" id="disclaimer"><b>Disclaimer:</b> This site and Theta Vega Works content are for education only. They are not investment, tax or legal advice, or a recommendation to buy or sell any security. Theta Vega Works is not a registered investment adviser, and we may own securities we discuss. The Calm, Watch and Stress labels are rules of thumb, not predictions. Data comes from FRED and other third parties, may be delayed (daily series show the previous close) or contain errors, and is provided as is. Investing involves risk, including loss of principal; past performance does not guarantee future results. <a href="/disclaimer">Full disclaimer</a>.</p>
-  <footer>Made by <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="footer">@theta_vega_works</a> on Instagram (follow for alerts) · <a href="/about">About</a> · <a href="#feedback">Send feedback</a> · Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a> (ICE BofA, Cboe, S&amp;P, Nasdaq and Dow Jones series via FRED). For education only; not investment advice (<a href="/disclaimer">disclaimer</a>). This site uses Google Analytics to count visits.</footer>
+  <footer>Made by <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="footer">@theta_vega_works</a> on Instagram (follow for alerts) · <a href="/about">About</a> · <a href="#feedback">Send feedback</a> · Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a> (ICE BofA, Cboe and S&amp;P series via FRED) and <a href="https://www.tiingo.com/">Tiingo</a> (breadth). For education only; not investment advice (<a href="/disclaimer">disclaimer</a>). This site uses Google Analytics to count visits.</footer>
 </main>
 
 <script>
@@ -1491,7 +1491,7 @@ const ICON = { calm: '✓', watch: '!', stress: '✕' };
 const parse = d3.utcParse('%Y-%m-%d');
 const fmtDate = d3.utcFormat('%b %-d, %Y');
 const fmtN = d3.format(',.0f');
-const signed = (v, d = 1, unit = '') => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d) + unit;
+const signed = (v, d = 1, unit = '') => (v >= 0 || +Math.abs(v).toFixed(d) === 0 ? '+' : '−') + Math.abs(v).toFixed(d) + unit;
 const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
 const sma = (vals, n) => vals.map((_, i) => i + 1 < n ? null : mean(vals.slice(i + 1 - n, i + 1)));
 const level = (g, v) => v < GAUGES[g].calm ? 'calm' : v > GAUGES[g].stress ? 'stress' : 'watch';
@@ -1690,17 +1690,19 @@ function marketSignals(s, lv) {
         refs: [{ v: 20, color: 'var(--warn)', label: '20', name: 'VIX 20' }], fmt: { tip: v => v.toFixed(2), axis: d3.format('d') } }) };
   }
 
-  { // 2. Breadth proxy, "big tech vs the rest" (FRED): Dow Jones Composite vs S&P 500, and S&P 500 vs Nasdaq-100, over 1 month
+  { // 2. Breadth: RSP and IWM vs SPY (Tiingo), or the FRED stand-in (Dow Composite, Nasdaq-100 vs S&P 500). Mirrors breadth_signal().
     const b = s.breadth;
-    const keep = (b.rest >= -1) + (b.vs_tech >= -1);
+    const keep = b.pairs.filter(p => p.gap >= -1).length;
     const [lvl, word, desc] = [['stress', 'Narrow', 'A few big names are carrying it'], ['watch', 'Mixed', 'Only part of the market is keeping up'], ['calm', 'Broad', 'The rest of the market is keeping up']][keep];
+    const live = b.intraday ? new Date(b.intraday.replace(/([+-]\d\d)(\d\d)$/, '$1:$2')) : null;
+    const colors = ['var(--muted)', 'var(--accent)', 'var(--mag)'];
     out.breadth = { level: lvl, date: b.date, value: word, desc, name: 'Breadth',
-      detail: `Past month: Dow Composite ${signed(b.rest, 1, ' pts')} vs S&P 500 · S&P 500 ${signed(b.vs_tech, 1, ' pts')} vs Nasdaq-100`,
+      asof: live ? `${fmtDate(parse(b.date))}, intraday ${live.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' })} ET` : null,
+      src: b.source === 'tiingo' ? 'Tiingo (RSP, IWM, SPY)' : 'FRED SP500, NASDAQ100, DJCA (stand-in)',
+      detail: `Past month${live ? ' incl. today' : ''}: ` + b.pairs.map(p => `${p.label} ${signed(p.gap, 1, ' pts')}`).join(' · '),
       zone: 'Calm: both keep up (within 1 pt over a month) · Watch: one lags · Stress: both lag',
-      chart: el => lineChart(el, { aria: 'S&P 500, Nasdaq-100 and Dow Jones Composite, indexed to 100 six months ago', endLabels: true,
-        lines: [{ name: 'S&P 500', short: 'S&P', rows: pts(b.idx.SPX), color: 'var(--muted)', width: 2.5 },
-                { name: 'Nasdaq-100 (big tech)', short: 'NDX', rows: pts(b.idx.NDX), color: 'var(--mag)' },
-                { name: 'Dow Composite (the rest)', short: 'Dow', rows: pts(b.idx.DJCA), color: 'var(--accent)' }],
+      chart: el => lineChart(el, { aria: b.lines.map(l => l.name).join(', ') + ', indexed to 100 six months ago', endLabels: true,
+        lines: b.lines.map((l, i) => ({ name: l.name, short: l.short, rows: pts(l.rows), color: colors[i], width: i ? undefined : 2.5 })),
         fmt: { tip: v => v.toFixed(1), axis: d3.format('d') } }) };
   }
 
@@ -1807,7 +1809,8 @@ function render(data, lv) {
     const pill = sec.querySelector('.pill');
     pill.className = 'pill ' + (S.level || 'off');
     pill.textContent = S.level ? LABEL[S.level] : 'Pending';
-    sec.querySelector('.asof').textContent = S.date ? fmtDate(parse(S.date)) : 'not connected';
+    sec.querySelector('.asof').textContent = S.asof || (S.date ? fmtDate(parse(S.date)) : 'not connected');
+    if (S.src && sec.querySelector('.src')) sec.querySelector('.src').textContent = S.src;
     sec.querySelector('.zones').textContent = S.zone;
     const ch = sec.querySelector('.chart');
     if (S.chart) S.chart(ch); else { ch.classList.add('empty'); ch.textContent = 'Chart appears once ETF prices are connected.'; }
