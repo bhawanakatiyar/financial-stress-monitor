@@ -4,7 +4,8 @@ Most series come from FRED: the official API when FRED_KEY is set (reliable from
 otherwise the public CSV download (no key). That covers the four financial-system gauges,
 plus VIX, the high-yield spread and the S&P 500. Breadth compares the equal-weight S&P 500 (RSP) and small caps (IWM)
 with the S&P 500 (SPY) using Tiingo (needs TIINGO_KEY; daily closes plus today's IEX price during market hours).
-Only the derived gaps and indexed lines are published, never raw ETF prices. Without a key, or if Tiingo fails,
+Only the derived gaps and indexed lines are published, never raw ETF prices. The VIX adds Financial Modeling Prep's
+quote (needs FMP_KEY) for today and any days FRED hasn't posted yet; FRED's close replaces it once published. Without a key, or if Tiingo fails,
 breadth falls back to a FRED stand-in (Dow Jones Composite and Nasdaq-100 vs the S&P 500).
 
 Run daily by .github/workflows/update-data.yml; safe to run by hand: python scripts/update_data.py
@@ -89,6 +90,25 @@ def fetch(series_id, start):
     if not rows:
         raise ValueError(f"{series_id}: no rows returned")
     return rows
+
+
+FMP = "https://financialmodelingprep.com/stable/{path}?symbol=%5EVIX{extra}&apikey={key}"
+
+
+def fmp_vix(key, rows):
+    """Extend FRED's VIX closes with FMP: daily closes for days FRED hasn't posted, then today's live quote.
+    Returns (rows, filled dates, intraday timestamp or None)."""
+    have = rows[-1][0]
+    eod = json.loads(get(FMP.format(path="historical-price-eod/light", extra=f"&from={have}", key=key)))
+    q = json.loads(get(FMP.format(path="quote", extra="", key=key)))[0]
+    ts = datetime.fromtimestamp(q["timestamp"], NY)
+    today = ts.date().isoformat()
+    add = {e["date"]: round(float(e["price"]), 2) for e in eod if have < e["date"] < today}
+    if today > have:
+        add[today] = round(float(q["price"]), 2)
+    live = today in add and ts.hour < 16  # before the 4 pm ET close the quote is still moving
+    filled = sorted(add)
+    return rows + [[d, add[d]] for d in filled], filled, ts.strftime("%Y-%m-%dT%H:%M%z") if live else None
 
 
 def derive_breadth(lines, pairs, source, intraday=None):
@@ -198,7 +218,23 @@ def main():
         return out
     build("sofr", sofr)
     build("hy", lambda: [[d, v] for d, v in fetch("BAMLH0A0HYM2", daily_start)])
-    build("vix", lambda: [[d, v] for d, v in fetch("VIXCLS", daily_start)])
+    # VIX: FRED's official closes, extended with FMP for today (live) and any days FRED hasn't posted.
+    try:
+        vix = [[d, v] for d, v in fetch("VIXCLS", daily_start)]
+    except Exception as e:  # FRED down: keep the previous official closes (drop earlier FMP fill-ins)
+        filled_old = set(old.get("vix_live", {}).get("dates", []))
+        vix = [r for r in old["vix"] if r[0] not in filled_old]
+        print(f"vix: kept previous data ({e})", file=sys.stderr)
+        stale.append("vix")
+    vix_dates, vix_intraday = [], None
+    fmp_key = os.environ.get("FMP_KEY", "").strip()
+    if fmp_key:
+        try:
+            vix, vix_dates, vix_intraday = fmp_vix(fmp_key, vix)
+        except Exception as e:
+            print(f"FMP unavailable ({e}); VIX from FRED closes only", file=sys.stderr)
+    series["vix"] = vix
+    series["vix_live"] = {"dates": vix_dates, "intraday": vix_intraday}
 
     # S&P 500 official closes (FRED; ~2 years so the 200-day average is complete). If FRED is down, rebuild
     # from the last good data.json (official rows only) and reuse its stored 200-day averages.
@@ -241,7 +277,7 @@ def main():
 
 # ---------------- market signal rules (mirror of MARKET in index.html) ----------------
 
-def vix_signal(rows):
+def vix_signal(rows, live=None):
     vals = [v for _, v in rows]
     v, avg = vals[-1], sum(vals[-20:]) / len(vals[-20:])
     rising = v > avg
@@ -251,7 +287,8 @@ def vix_signal(rows):
         lvl, desc = "calm", "Low and settling"
     else:
         lvl, desc = "watch", "Low but rising" if rising else "Falling after a spike"
-    return lvl, f"{v:.2f} at the last close, {desc.lower()} (20-day average {avg:.1f})", rows[-1][0]
+    when = "intraday" if (live or {}).get("intraday") else "at the last close"
+    return lvl, f"{v:.2f} {when}, {desc.lower()} (20-day average {avg:.1f})", rows[-1][0]
 
 
 def breadth_signal(b):
@@ -337,7 +374,7 @@ def update_page(series, lv, today):
         sys_counts[lvl] += 1
         sys_parts.append(f"{NAMES[g]} {FMT[g](v)} ({lvl}, {nice_date(r[0])})")
 
-    signals = [("Fear gauge (VIX)", vix_signal(series["vix"])), ("Breadth", breadth_signal(series["breadth"])),
+    signals = [("Fear gauge (VIX)", vix_signal(series["vix"], series.get("vix_live"))), ("Breadth", breadth_signal(series["breadth"])),
                ("S&P 500 vs 200-day average", trend_signal(series["spx"], series.get("spx_est"))), ("Junk bonds", junk_signal(series["hy"])),
                ("Floor and ceiling", levels_signal(series["spx"], lv, series.get("spx_est")))]
     mk_counts = {"calm": 0, "watch": 0, "stress": 0}

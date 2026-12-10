@@ -32,6 +32,7 @@ jobs:
         env:
           TIINGO_KEY: ${{ secrets.TIINGO_KEY }}
           FRED_KEY: ${{ secrets.FRED_KEY }}
+          FMP_KEY: ${{ secrets.FMP_KEY }}
       - name: Build Content section from reels.json
         run: python scripts/build_content.py
       - name: Commit if changed

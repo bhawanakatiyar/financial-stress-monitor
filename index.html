@@ -1057,7 +1057,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
      "name": "How often is the data updated?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The site checks for new data every hour from 5 am to 8 pm Eastern time, every day, and updates as soon as FRED publishes new numbers. Most data comes from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis), including the VIX, the high-yield spread and the S&P 500. Breadth uses Tiingo prices for RSP, IWM and SPY, including today's move during market hours, and is shown only as return gaps. Until FRED publishes the day's S&P 500 close, the S&P 500 is estimated from SPY's move since the last official close and marked with ≈. Daily series lag by one business day, so the VIX shown is the last closing value and can differ from a live intraday quote; the discount window and St. Louis Fed index are weekly."
+      "text": "The site checks for new data every hour from 5 am to 8 pm Eastern time, every day, and updates as soon as FRED publishes new numbers. Most data comes from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis), including the VIX, the high-yield spread and the S&P 500. Breadth uses Tiingo prices for RSP, IWM and SPY, including today's move during market hours, and is shown only as return gaps. Until FRED publishes the day's S&P 500 close, the S&P 500 is estimated from SPY's move since the last official close and marked with ≈. During market hours the VIX is a live quote from Financial Modeling Prep, replaced by FRED's official close once published; other daily series lag by one business day; the discount window and St. Louis Fed index are weekly."
      }
     },
     {
@@ -1346,7 +1346,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <section class="card" id="vix" data-signal="vix">
         <div class="head"><h3>1. Fear gauge (VIX)</h3><span class="pill"></span></div>
         <div class="val">—</div><p class="desc"></p>
-        <p class="sub">Closing value from <span class="asof"></span>, not a live quote · FRED VIXCLS</p>
+        <p class="sub"><span class="asof"></span> · <span class="src">FRED VIXCLS</span></p>
         <p class="what">You want it to fall after a spike and stay low, not hit an exact number. The direction matters more than the level.</p>
         <p class="dir down"><b><span aria-hidden="true">↓</span> Lower is better:</b> and you want it falling back below its dashed 20-day average</p>
         <div class="chart"></div><p class="zones"></p>
@@ -1457,12 +1457,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h3>What are the S&amp;P 500 floor and breakout levels?</h3>
     <p><!--SNAP:levels-->The floor is 6,910 (Nov 20 low) and the breakout line is 7,380. A close above the breakout line is Calm, between the two is Watch, and below the floor is Stress. These levels are set by hand and updated as the chart changes.<!--/SNAP--></p>
     <h3>How often is the data updated?</h3>
-    <p>The site checks for new data every hour from 5 am to 8 pm Eastern time, every day, and updates as soon as FRED publishes new numbers. Most data comes from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis), including the VIX, the high-yield spread and the S&amp;P 500. Breadth uses Tiingo prices for RSP, IWM and SPY, including today's move during market hours, and is shown only as return gaps. Until FRED publishes the day's S&amp;P 500 close, the S&amp;P 500 is estimated from SPY's move since the last official close and marked with ≈. Daily series lag by one business day, so the VIX shown is the last closing value and can differ from a live intraday quote; the discount window and St. Louis Fed index are weekly.</p>
+    <p>The site checks for new data every hour from 5 am to 8 pm Eastern time, every day, and updates as soon as FRED publishes new numbers. Most data comes from FRED (Federal Reserve Economic Data, Federal Reserve Bank of St. Louis), including the VIX, the high-yield spread and the S&amp;P 500. Breadth uses Tiingo prices for RSP, IWM and SPY, including today's move during market hours, and is shown only as return gaps. Until FRED publishes the day's S&amp;P 500 close, the S&amp;P 500 is estimated from SPY's move since the last official close and marked with ≈. During market hours the VIX is a live quote from Financial Modeling Prep, replaced by FRED's official close once published; other daily series lag by one business day; the discount window and St. Louis Fed index are weekly.</p>
     <h3>Do these signals predict a market crash?</h3>
     <p>No. The zones are rules of thumb, not official cutoffs, and these signals rarely give weeks of warning. Their value is keeping you from being overextended when several turn red at once. Repo borrowing and SOFR jump around month-end, quarter-end and year-end for calendar reasons. This site is for education only and is not investment advice.</p>
   </section>
   <p class="disclaimer" id="disclaimer"><b>Disclaimer:</b> This site and Theta Vega Works content are for education only. They are not investment, tax or legal advice, or a recommendation to buy or sell any security. Theta Vega Works is not a registered investment adviser, and we may own securities we discuss. The Calm, Watch and Stress labels are rules of thumb, not predictions. Data comes from FRED and other third parties, may be delayed (daily series show the previous close) or contain errors, and is provided as is. Investing involves risk, including loss of principal; past performance does not guarantee future results. <a href="/disclaimer">Full disclaimer</a>.</p>
-  <footer>Made by <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="footer">@theta_vega_works</a> on Instagram (follow for alerts) · <a href="/about">About</a> · <a href="#feedback">Send feedback</a> · Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a> (ICE BofA, Cboe and S&amp;P series via FRED) and <a href="https://www.tiingo.com/">Tiingo</a> (breadth). For education only; not investment advice (<a href="/disclaimer">disclaimer</a>). This site uses Google Analytics to count visits.</footer>
+  <footer>Made by <a href="https://www.instagram.com/theta_vega_works/" rel="author me noopener" target="_blank" data-loc="footer">@theta_vega_works</a> on Instagram (follow for alerts) · <a href="/about">About</a> · <a href="#feedback">Send feedback</a> · Data: <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a> (ICE BofA, Cboe and S&amp;P series via FRED) <a href="https://www.tiingo.com/">Tiingo</a> (breadth) and <a href="https://site.financialmodelingprep.com/">Financial Modeling Prep</a> (live VIX). For education only; not investment advice (<a href="/disclaimer">disclaimer</a>). This site uses Google Analytics to count visits.</footer>
 </main>
 
 <script>
@@ -1683,7 +1683,11 @@ function marketSignals(s, lv) {
     else if (v < 20 && !rising) [lvl, desc] = ['calm', 'Low and settling'];
     else [lvl, desc] = ['watch', rising ? 'Low but rising' : 'Falling after a spike'];
     const ma = sma(vals, 20);
-    out.vix = { level: lvl, date: s.vix.at(-1)[0], value: v.toFixed(2), desc: `${desc} · ${d3.utcFormat('%b %-d')(parse(s.vix.at(-1)[0]))} close`, name: 'Fear gauge (VIX)',
+    const V = s.vix_live || { dates: [] }, vd = s.vix.at(-1)[0], vFmp = V.dates.includes(vd), vLive = vFmp && V.intraday;
+    out.vix = { level: lvl, date: vd, value: v.toFixed(2), name: 'Fear gauge (VIX)',
+      desc: `${desc} · ${vLive ? 'live ' + etTime(V.intraday) : d3.utcFormat('%b %-d')(parse(vd)) + ' close'}`,
+      asof: vLive ? `${fmtDate(parse(vd))}, intraday ${etTime(V.intraday)}` : `Closing value from ${fmtDate(parse(vd))}`,
+      src: vFmp ? 'Financial Modeling Prep (latest days); earlier closes from FRED VIXCLS' : 'FRED VIXCLS',
       detail: `${rising ? '↑ Above' : '↓ Below'} its 20-day average of ${avg.toFixed(1)}`,
       zone: 'Calm: under 20 and at or below its 20-day average · Watch: falling after a spike, or low but rising · Stress: 20+ and rising, or above 30',
       chart: el => lineChart(el, { aria: 'VIX and its 20-day average over the past year',
