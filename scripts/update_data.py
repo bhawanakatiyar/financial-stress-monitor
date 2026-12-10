@@ -1,6 +1,7 @@
 """Pull the dashboard's series and write data.json, then prerender today's readings into index.html.
 
-Most series come from FRED's public CSV download (no API key): the four financial-system gauges,
+Most series come from FRED: the official API when FRED_KEY is set (reliable from GitHub's servers),
+otherwise the public CSV download (no key). That covers the four financial-system gauges,
 plus VIX, the high-yield spread and the S&P 500. Breadth compares the equal-weight S&P 500 (RSP) and small caps (IWM)
 with the S&P 500 (SPY) using Tiingo (needs TIINGO_KEY; daily closes plus today's IEX price during market hours).
 Only the derived gaps and indexed lines are published, never raw ETF prices. Without a key, or if Tiingo fails,
@@ -28,6 +29,8 @@ PAGE = ROOT / "index.html"
 SITEMAP = ROOT / "sitemap.xml"
 LEVELS = ROOT / "levels.json"
 URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={start}"
+API = ("https://api.stlouisfed.org/fred/series/observations?series_id={id}&observation_start={start}"
+       "&file_type=json&api_key={key}")
 
 # python.org builds on macOS ship without trusted root certificates, so HTTPS
 # fails with CERTIFICATE_VERIFY_FAILED. Use certifi's bundle when available;
@@ -66,6 +69,16 @@ def get(url, headers=None):
 
 
 def fetch(series_id, start):
+    key = os.environ.get("FRED_KEY", "").strip()
+    if key:
+        try:
+            obs = json.loads(get(API.format(id=series_id, start=start.isoformat(), key=key)))["observations"]
+            rows = [(o["date"], float(o["value"])) for o in obs if o["value"] not in ("", ".")]
+            if rows:
+                return rows
+            raise ValueError("no rows")
+        except Exception as e:  # API trouble: try the public CSV below
+            print(f"{series_id}: FRED API failed ({e}); trying the CSV download", file=sys.stderr)
     rows = []
     for r in csv.reader(io.StringIO(get(URL.format(id=series_id, start=start.isoformat())))):
         if len(r) < 2 or r[0] in ("observation_date", "DATE"):
