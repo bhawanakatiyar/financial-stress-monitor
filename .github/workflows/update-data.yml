@@ -7,6 +7,9 @@ on:
     # scheduled run, so checking hourly picks up new numbers fast and makes a missed run harmless.
     # Runs only commit when the data actually changed (see "Commit if changed").
     - cron: "17 * * * *"
+    # Extra checks every 15 minutes on weekdays from about 8 am to 5 pm Eastern (13-21 UTC), because GitHub
+    # often skips scheduled runs; more chances means intraday numbers stay fresh.
+    - cron: "7,22,37,52 13-21 * * 1-5"
   workflow_dispatch: {}
   push:
     # Rebuild the Content section as soon as reels.json is edited.
